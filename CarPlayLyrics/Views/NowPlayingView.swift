@@ -1,0 +1,155 @@
+import SwiftUI
+
+struct NowPlayingView: View {
+    @EnvironmentObject private var session: LyricsSessionController
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider().overlay(Color.white.opacity(0.12))
+            lyrics
+            controls
+        }
+        .background(Color.black)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(session.track?.name ?? "Nothing playing")
+                .font(.title2.bold())
+                .foregroundStyle(.white)
+                .lineLimit(2)
+            Text(session.track?.artist ?? "Play a song in Spotify")
+                .font(.subheadline)
+                .foregroundStyle(Color.white.opacity(0.65))
+            Text(session.statusMessage)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(session.track?.isPlaying == false ? Color.orange : Color.white.opacity(0.55))
+            if let error = session.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(Color.red.opacity(0.9))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+    }
+
+    @ViewBuilder
+    private var lyrics: some View {
+        if session.availability == .synced, !session.syncedLines.isEmpty {
+            syncedLyrics
+        } else if session.availability == .plainOnly {
+            plainLyrics
+        } else {
+            VStack(spacing: 12) {
+                Spacer()
+                Text(emptyTitle)
+                    .font(.title.bold())
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                Text(emptyDetail)
+                    .font(.body)
+                    .foregroundStyle(Color.white.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                Spacer()
+            }
+            .padding(24)
+        }
+    }
+
+    private var syncedLyrics: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    ForEach(Array(session.syncedLines.enumerated()), id: \.offset) { index, line in
+                        let isCurrent = session.position.currentIndex == index
+                        Text(LyricSync.displayText(line.text))
+                            .font(isCurrent ? .title.bold() : .title3.weight(.medium))
+                            .foregroundStyle(isCurrent ? Color.white : Color.white.opacity(0.38))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .id(index)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+            }
+            .onChange(of: session.position.currentIndex) { _, index in
+                guard let index else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(index, anchor: .center)
+                }
+            }
+        }
+    }
+
+    private var plainLyrics: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("No synced lyrics")
+                    .font(.headline)
+                    .foregroundStyle(Color.orange)
+                Text("These lyrics are not timed, so they cannot follow the song on CarPlay.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.white.opacity(0.65))
+                ForEach(Array(session.plainLines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(.title3)
+                        .foregroundStyle(Color.white.opacity(0.86))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private var controls: some View {
+        VStack(spacing: 10) {
+            Button {
+                Task {
+                    if session.isSessionActive {
+                        await session.stopSession()
+                    } else {
+                        await session.startSession()
+                    }
+                }
+            } label: {
+                Text(session.isSessionActive ? "Stop CarPlay lyrics" : "Start CarPlay lyrics")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(session.isSessionActive ? Color.white.opacity(0.14) : Color.white)
+                    .foregroundStyle(session.isSessionActive ? Color.white : Color.black)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            Text(session.isSessionActive
+                 ? "Leave this session running. Lock the iPhone; lyrics keep updating."
+                 : "Start this before you drive so lyrics can appear on CarPlay.")
+                .font(.caption)
+                .foregroundStyle(Color.white.opacity(0.55))
+                .multilineTextAlignment(.center)
+        }
+        .padding(20)
+        .background(Color.black)
+    }
+
+    private var emptyTitle: String {
+        switch session.availability {
+        case .instrumental: return "Instrumental"
+        case .missing: return session.track == nil ? "Waiting for Spotify" : "No lyrics found"
+        case .plainOnly: return "No synced lyrics"
+        case .synced: return "Waiting for Spotify"
+        }
+    }
+
+    private var emptyDetail: String {
+        if session.track == nil {
+            return "Open Spotify and play a song. This screen follows along."
+        }
+        if session.availability == .instrumental {
+            return "This track is marked as instrumental."
+        }
+        return "LRCLIB does not have lyrics for this song yet."
+    }
+}

@@ -1,3 +1,180 @@
-# New repo
+# CarPlay Lyrics
 
-This repo was created by a Cursor cloud agent.
+A personal iPhone app for Lucas. While Spotify plays in the car, the current lyric line and the next line show on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard.
+
+This is a sideloaded personal app. It is not an App Store app, and it is not a CarPlay audio app.
+
+## Why it is built this way
+
+Apple’s CarPlay Developer Guide says CarPlay audio apps must never show song lyrics. Since iOS 26, CarPlay can show iPhone widgets and Live Activities, even when the app itself is not a CarPlay app. This project uses that surface.
+
+A Live Activity cannot fetch Spotify or lyrics by itself. Something has to update it. A free Apple ID cannot use push notifications, so this app updates the Live Activity locally.
+
+To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with Spotify, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that CarPlay Lyrics is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
+
+Between Spotify checks, the app estimates the song position from the last `progress_ms` and the clock. Lyric lines change from that estimate, so the app does not need to ask Spotify several times a second.
+
+## What you need
+
+- A Mac with Xcode that can build for iOS 26 or later. This project was built with Xcode 27.2.
+- An iPhone on iOS 26 or later.
+- A car or head unit with CarPlay.
+- A free Apple ID is enough. You do not need the paid Apple Developer Program.
+- A Spotify account. Spotify’s developer rules require the owner of a personal developer app to have Spotify Premium. Reading what is playing does not control playback, but a personal developer app can be refused if the owner is not Premium.
+- About 15 minutes for the first setup.
+
+Free signing limits, from Apple:
+
+- The installed app stops opening after 7 days. Plug the iPhone into the Mac and run it from Xcode again.
+- A free account can keep up to 3 apps on the phone and up to 10 App IDs. This project uses 2 App IDs: the app and its widget / Live Activity extension.
+- Push notifications are not available on a free account. This app does not use them.
+- Apple’s current capability list includes App Groups, Background Modes, and Keychain Sharing for a free Apple Developer account. This app uses one App Group so the CarPlay widget can read the latest lyric lines. Live Activities themselves do not need the App Group. If Xcode says your Personal Team cannot use App Groups, see [If signing complains about App Groups](#if-signing-complains-about-app-groups).
+
+## 1. Create the Spotify developer app
+
+1. Open [https://developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and log in with the Spotify account you use in the car.
+2. Accept the developer terms if Spotify asks.
+3. Create an app.
+   - App name: `CarPlay Lyrics` (any name is fine).
+   - App description: `Personal lyrics display`.
+   - Redirect URI: `carplaylyrics://callback`
+   - Which API: Web API.
+4. Save.
+5. Open the app’s settings and copy the **Client ID**. Do not copy or paste the Client Secret. This app never uses the secret.
+6. Confirm the redirect URI is exactly `carplaylyrics://callback`, with no trailing slash and no extra spaces.
+7. You are the app owner, so you do not need to add yourself on User Management. Anyone else would have to be added there, and a personal app allows only a few extra users.
+
+The Client ID is not a password. The app stores your Spotify login tokens in the iPhone Keychain.
+
+## 2. Open the project in Xcode
+
+1. Copy this folder onto the Mac if it is not already there.
+2. Open `CarPlayLyrics.xcodeproj` in Xcode. Open the `.xcodeproj`, not a single Swift file.
+3. If Xcode asks to trust or enable the project, allow it.
+
+Optional: you can paste the Client ID into `CarPlayLyrics/SpotifyConfig.plist` under `ClientID`. Leaving it empty is fine. The app also has a Settings field, and the Settings field wins if both are filled in.
+
+Leave the redirect URI as `carplaylyrics://callback` unless you also change the URL scheme in `CarPlayLyrics/Info.plist` and in the Spotify dashboard. All three must match exactly.
+
+## 3. Set your free Personal Team
+
+The bundle IDs in this project are:
+
+- App: `com.lucas.carplaylyrics`
+- Widget and Live Activity: `com.lucas.carplaylyrics.widget`
+- App Group: `group.com.lucas.carplaylyrics`
+
+You can keep these. If Xcode says a bundle ID is unavailable, change them to something unique that still uses your name, for example `com.yourname.carplaylyrics` and `com.yourname.carplaylyrics.widget`. If you change the bundle IDs, also change the App Group in all three places:
+
+- `CarPlayLyrics/CarPlayLyrics.entitlements`
+- `CarPlayLyricsWidget/CarPlayLyricsWidget.entitlements`
+- `appGroupID` in `Shared/AppConfig.swift`
+
+Then, in Xcode:
+
+1. Click the blue **CarPlayLyrics** project in the left sidebar.
+2. Select the **CarPlayLyrics** target.
+3. Open **Signing & Capabilities**.
+4. Check **Automatically manage signing**.
+5. Under **Team**, choose your name with **Personal Team**.
+6. Select the **CarPlayLyricsWidget** target and choose the same Personal Team.
+7. If Xcode asks you to register a device or enable a capability, accept.
+
+You do not need to turn on Push Notifications, iCloud, or Sign in with Apple.
+
+## 4. Run it on your iPhone
+
+1. Connect the iPhone to the Mac with a cable. Unlock the phone and tap **Trust** if asked.
+2. On the iPhone, if this is the first time you have installed a development app: **Settings → Privacy & Security → Developer Mode**. Turn Developer Mode on and restart if the phone asks.
+3. In Xcode, pick your iPhone in the device menu at the top, next to the scheme **CarPlayLyrics**.
+4. Press the Run button (the triangle) or **Product → Run**.
+5. The first launch may be blocked. On the iPhone open **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
+6. Open **CarPlay Lyrics** on the iPhone.
+
+In the app:
+
+1. Tap **Settings**.
+2. Paste the Spotify Client ID.
+3. Leave the redirect URI as `carplaylyrics://callback`.
+4. Tap **Done**.
+5. Tap **Sign in with Spotify** and approve access.
+6. Play a song in Spotify. The phone screen should show the timed lyrics.
+7. Tap **Start CarPlay lyrics** before you drive. Leave that session running. You can lock the iPhone.
+
+If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
+
+## 5. Show the lyrics on CarPlay
+
+Do this once, while parked:
+
+1. Connect the iPhone to CarPlay, wired or wireless, and wait until CarPlay is on the car screen.
+2. On the iPhone, open **Settings → General → CarPlay**.
+3. Tap your car.
+4. Confirm Live Activities are allowed. If you see a Live Activities switch for the car or for CarPlay Lyrics, turn it on.
+5. Tap **Widgets**, add **CarPlay Lyrics**, and place it where you can glance at it.
+6. On the iPhone, open **Settings → CarPlay Lyrics** and make sure **Live Activities** is on.
+
+Then play Spotify and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. The widget can lag, because iOS decides how often a widget redraws.
+
+The lyrics pause when Spotify pauses, and they follow a skip to the next song.
+
+## 6. Reinstall every 7 days
+
+A free Apple ID signs the app for 7 days. After that, CarPlay Lyrics will not open, and it cannot start a Live Activity.
+
+To renew it:
+
+1. Connect the iPhone to the Mac.
+2. Open `CarPlayLyrics.xcodeproj`.
+3. Choose your iPhone and press Run.
+
+You do not need to sign in to Spotify again unless you deleted the app or Spotify revoked access. Spotify refresh tokens for a personal developer app last about 6 months. After that, sign in again.
+
+Reinstalling before day 7 does not always start a fresh 7 days from the new install. Plan on running it from Xcode once a week.
+
+## Known limitations
+
+- CarPlay itself is not verified from this Mac build. The Live Activity and widget are built for the iOS 26 CarPlay surfaces, but the car screen, wireless delay, and Dashboard layout need a real iPhone and a real CarPlay connection.
+- Spotify login, currently-playing updates, and token refresh need your Client ID and your Spotify account. Those calls were not exercised here.
+- LRCLIB is a free community lyrics database. Some songs have no lyrics, some have only untimed lyrics, and a radio edit can match the wrong version. Untimed lyrics show on the phone with a clear “No synced lyrics” state and do not pretend to follow the song.
+- The silent audio session is what keeps updates alive while the phone is locked. If iOS stops that audio, lyric updates stop until you open the app again. A phone call or another audio interruption can pause it; the app tries to start the silent loop again when the interruption ends.
+- A Live Activity can stay active for up to 8 hours. If a drive runs longer, open the app and start the session again.
+- Lock Screen and CarPlay Live Activities need Live Activities turned on for this app.
+- The CarPlay widget depends on the App Group. The Live Activity does not.
+- Spotify can rate-limit or quota-limit a personal developer app. The app waits when Spotify asks it to, and it checks about every 2.5 seconds while a song is playing.
+- Podcasts and non-track items are ignored.
+- This app reads Spotify. It does not play, pause, or skip songs.
+- Free provisioning cannot use push updates, so there is no server and no remote refresh.
+
+## If signing complains about App Groups
+
+Live Activities still work without the App Group. The widget will not be able to read the current lyric lines.
+
+1. Select the **CarPlayLyrics** target → **Signing & Capabilities**.
+2. Remove the **App Groups** capability.
+3. Do the same for **CarPlayLyricsWidget**.
+4. Run again.
+
+The Dashboard Live Activity remains the surface to use in the car.
+
+## If Spotify sign-in fails
+
+- `INVALID_CLIENT` or an invalid redirect URI means the dashboard URI and the app URI are not exactly the same.
+- A 403 after a successful login usually means the developer-app owner needs Spotify Premium, or the Spotify account is not the owner of that developer app.
+- If the browser never returns to the app, confirm `carplaylyrics` is still the URL scheme in `CarPlayLyrics/Info.plist`.
+
+## Project layout
+
+- `CarPlayLyrics/` — iPhone app: Spotify sign-in, lyrics screen, session button.
+- `CarPlayLyricsWidget/` — Live Activity and the small CarPlay / Home Screen widget.
+- `Shared/` — LRC parser, lyric timing, and the Live Activity data.
+- `CarPlayLyricsTests/` — unit tests for the LRC parser and lyric-position sync.
+- `CarPlayLyrics.xcodeproj` — open this in Xcode.
+
+To run the unit tests on a Mac with Xcode:
+
+```bash
+xcodebuild test -project CarPlayLyrics.xcodeproj -scheme CarPlayLyrics -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
+Use a simulator name that exists on that Mac. `xcrun simctl list devices available` lists them.

@@ -1,0 +1,75 @@
+name: CarPlayLyrics
+options:
+  bundleIdPrefix: com.lucas
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "1.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  CarPlayLyrics:
+    type: application
+    platform: iOS
+    sources:
+      - path: CarPlayLyrics
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lucas.carplaylyrics
+        PRODUCT_NAME: CarPlayLyrics
+        INFOPLIST_FILE: CarPlayLyrics/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CarPlayLyrics/CarPlayLyrics.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    dependencies:
+      - target: CarPlayLyricsWidget
+        embed: true
+        codeSign: true
+    scheme:
+      testTargets:
+        - CarPlayLyricsTests
+      gatherCoverageData: false
+  CarPlayLyricsWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CarPlayLyricsWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lucas.carplaylyrics.widget
+        PRODUCT_NAME: CarPlayLyricsWidget
+        INFOPLIST_FILE: CarPlayLyricsWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: CarPlayLyricsWidget/CarPlayLyricsWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
+        APPLICATION_EXTENSION_API_ONLY: YES
+  CarPlayLyricsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CarPlayLyricsTests
+    dependencies:
+      - target: CarPlayLyrics
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lucas.carplaylyrics.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/CarPlayLyrics.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CarPlayLyrics"
+        BUNDLE_LOADER: "$(TEST_HOST)"
