@@ -24,7 +24,7 @@ struct SharedLyricsSnapshot: Codable, Equatable {
     var updatedAt: Date
 
     static let idle = SharedLyricsSnapshot(
-        trackName: "CarPlay Lyrics",
+        trackName: "Lyricars",
         artistName: "",
         currentLine: "Start a session on iPhone",
         nextLine: "Lyrics appear here while Spotify plays",

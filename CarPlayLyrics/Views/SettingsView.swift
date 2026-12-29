@@ -51,7 +51,7 @@ struct SettingsView: View {
                 }
 
                 Section("CarPlay") {
-                    Text("This app does not appear as a CarPlay audio app. After you start a session, the Live Activity shows on the CarPlay Dashboard. You can also add the CarPlay Lyrics widget in Settings → General → CarPlay → your car → Widgets.")
+                    Text("This app does not appear as a CarPlay audio app. After you start a session, the Live Activity shows on the CarPlay Dashboard. You can also add the Lyricars widget in Settings → General → CarPlay → your car → Widgets.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

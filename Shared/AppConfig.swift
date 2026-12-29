@@ -4,7 +4,7 @@ import Foundation
 /// The Spotify Client ID is entered in the app (or in SpotifyConfig.plist).
 /// It is not a secret, but this project never ships one.
 enum AppConfig {
-    static let displayName = "CarPlay Lyrics"
+    static let displayName = "Lyricars"
     static let urlScheme = "carplaylyrics"
     static let defaultRedirectURI = "carplaylyrics://callback"
     static let appGroupID = "group.com.lucas.carplaylyrics"

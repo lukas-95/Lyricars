@@ -14,7 +14,7 @@ struct RootView: View {
                     SignInView()
                 }
             }
-            .navigationTitle("CarPlay Lyrics")
+            .navigationTitle("Lyricars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

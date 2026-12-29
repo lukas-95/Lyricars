@@ -32,7 +32,7 @@ struct LyricsHomeWidget: Widget {
                     Color.black
                 }
         }
-        .configurationDisplayName("CarPlay Lyrics")
+        .configurationDisplayName("Lyricars")
         .description("Current and next lyric line while a session is running.")
         .supportedFamilies([.systemSmall])
     }

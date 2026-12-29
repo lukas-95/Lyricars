@@ -1,4 +1,4 @@
-# CarPlay Lyrics
+# Lyricars
 
 A personal iPhone app for Lucas. While Spotify plays in the car, the current lyric line and the next line show on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard.
 
@@ -10,7 +10,7 @@ Apple’s CarPlay Developer Guide says CarPlay audio apps must never show song l
 
 A Live Activity cannot fetch Spotify or lyrics by itself. Something has to update it. A free Apple ID cannot use push notifications, so this app updates the Live Activity locally.
 
-To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with Spotify, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that CarPlay Lyrics is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
+To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with Spotify, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that Lyricars is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
 
 Between Spotify checks, the app estimates the song position from the last `progress_ms` and the clock. Lyric lines change from that estimate, so the app does not need to ask Spotify several times a second.
 
@@ -35,7 +35,7 @@ Free signing limits, from Apple:
 1. Open [https://developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and log in with the Spotify account you use in the car.
 2. Accept the developer terms if Spotify asks.
 3. Create an app.
-   - App name: `CarPlay Lyrics` (any name is fine).
+   - App name: `Lyricars` (any name is fine).
    - App description: `Personal lyrics display`.
    - Redirect URI: `carplaylyrics://callback`
    - Which API: Web API.
@@ -89,7 +89,7 @@ You do not need to turn on Push Notifications, iCloud, or Sign in with Apple.
 3. In Xcode, pick your iPhone in the device menu at the top, next to the scheme **CarPlayLyrics**.
 4. Press the Run button (the triangle) or **Product → Run**.
 5. The first launch may be blocked. On the iPhone open **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
-6. Open **CarPlay Lyrics** on the iPhone.
+6. Open **Lyricars** on the iPhone.
 
 In the app:
 
@@ -110,9 +110,9 @@ Do this once, while parked:
 1. Connect the iPhone to CarPlay, wired or wireless, and wait until CarPlay is on the car screen.
 2. On the iPhone, open **Settings → General → CarPlay**.
 3. Tap your car.
-4. Confirm Live Activities are allowed. If you see a Live Activities switch for the car or for CarPlay Lyrics, turn it on.
-5. Tap **Widgets**, add **CarPlay Lyrics**, and place it where you can glance at it.
-6. On the iPhone, open **Settings → CarPlay Lyrics** and make sure **Live Activities** is on.
+4. Confirm Live Activities are allowed. If you see a Live Activities switch for the car or for Lyricars, turn it on.
+5. Tap **Widgets**, add **Lyricars**, and place it where you can glance at it.
+6. On the iPhone, open **Settings → Lyricars** and make sure **Live Activities** is on.
 
 Then play Spotify and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. The widget can lag, because iOS decides how often a widget redraws.
 
@@ -120,7 +120,7 @@ The lyrics pause when Spotify pauses, and they follow a skip to the next song.
 
 ## 6. Reinstall every 7 days
 
-A free Apple ID signs the app for 7 days. After that, CarPlay Lyrics will not open, and it cannot start a Live Activity.
+A free Apple ID signs the app for 7 days. After that, Lyricars will not open, and it cannot start a Live Activity.
 
 To renew it:
 

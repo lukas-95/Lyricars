@@ -13,7 +13,7 @@ final class LiveActivityController {
 
     func start(state: LyricsActivityAttributes.ContentState) async throws {
         await endAll()
-        let attributes = LyricsActivityAttributes(sessionName: "CarPlay Lyrics")
+        let attributes = LyricsActivityAttributes(sessionName: "Lyricars")
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(180))
         activity = try Activity.request(attributes: attributes, content: content, pushType: nil)
         lastState = state
@@ -31,7 +31,7 @@ final class LiveActivityController {
     func end() async {
         guard let activity else { return }
         let finalState = lastState ?? LyricsActivityAttributes.ContentState(
-            trackName: "CarPlay Lyrics",
+            trackName: "Lyricars",
             artistName: "",
             currentLine: "Session ended",
             nextLine: "",

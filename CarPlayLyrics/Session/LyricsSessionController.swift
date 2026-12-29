@@ -75,7 +75,7 @@ final class LyricsSessionController: ObservableObject {
             return
         }
         guard ActivityAuthorization.areEnabled else {
-            errorMessage = "Turn on Live Activities for CarPlay Lyrics in iPhone Settings."
+            errorMessage = "Turn on Live Activities for Lyricars in iPhone Settings."
             return
         }
 
@@ -314,7 +314,7 @@ final class LyricsSessionController: ObservableObject {
         }
 
         return LyricsActivityAttributes.ContentState(
-            trackName: track?.name ?? "CarPlay Lyrics",
+            trackName: track?.name ?? "Lyricars",
             artistName: track?.artist ?? "",
             currentLine: current,
             nextLine: next,
