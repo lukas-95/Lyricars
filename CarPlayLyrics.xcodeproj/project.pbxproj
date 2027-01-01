@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0316F2B125A5F46F764B4603 /* LRCParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5E039C7080C8089AEEB7B48 /* LRCParserTests.swift */; };
 		05E17839BFB82DB797586A72 /* LyricSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14807F9AB3611ED5FDFF8286 /* LyricSyncTests.swift */; };
+		B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */; };
 		13AE32C33561B238CFA579B3 /* LyricsLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C0CD6B7C016DCBB24D26D3 /* LyricsLiveActivity.swift */; };
 		1FABC003B20D98B77C598835 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84E47C10C52F77081AFDCF2 /* KeychainStore.swift */; };
 		21CB51FD96F72ACA55CB5EC3 /* SpotifyPlayerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B607691B0E71FFF05FC826AA /* SpotifyPlayerClient.swift */; };
@@ -75,6 +76,7 @@
 /* Begin PBXFileReference section */
 		114E9DA792C0A45193E0B9E5 /* LyricsActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsActivityAttributes.swift; sourceTree = "<group>"; };
 		14807F9AB3611ED5FDFF8286 /* LyricSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricSyncTests.swift; sourceTree = "<group>"; };
+		7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongChangeTests.swift; sourceTree = "<group>"; };
 		1AE83274D56DE37CD247FEEB /* CarPlayLyrics.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CarPlayLyrics.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B192F6225F43B3A9A5E8C6F /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		27DDD64717539DE6AB2A3B6D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 			children = (
 				C5E039C7080C8089AEEB7B48 /* LRCParserTests.swift */,
 				14807F9AB3611ED5FDFF8286 /* LyricSyncTests.swift */,
+				7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */,
 			);
 			path = CarPlayLyricsTests;
 			sourceTree = "<group>";
@@ -400,6 +403,7 @@
 			files = (
 				0316F2B125A5F46F764B4603 /* LRCParserTests.swift in Sources */,
 				05E17839BFB82DB797586A72 /* LyricSyncTests.swift in Sources */,
+				B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
