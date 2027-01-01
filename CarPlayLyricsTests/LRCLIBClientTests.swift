@@ -1,0 +1,99 @@
+import XCTest
+@testable import CarPlayLyrics
+
+final class LRCLIBClientTests: XCTestCase {
+    private let client = LRCLIBClient()
+
+    override func tearDown() {
+        StubURLProtocol.uninstall()
+        super.tearDown()
+    }
+
+    /// Lyrics are cached by track ID, so each test needs its own.
+    private func makeTrack(album: String = "Album") -> NowPlayingTrack {
+        NowPlayingTrack(
+            id: "test-\(UUID().uuidString)",
+            name: "Song & Dance",
+            artist: "Artist",
+            album: album,
+            durationMs: 180_400,
+            progressMs: 0,
+            isPlaying: true
+        )
+    }
+
+    func testExactMatchReturnsSyncedLyricsAndCachesThem() async throws {
+        StubURLProtocol.install { _ in
+            .init(200, #"{"duration":180,"syncedLyrics":"[00:01.00] One\n[00:02.00] Two","plainLyrics":"One\nTwo"}"#)
+        }
+        let track = makeTrack()
+
+        let first = try await client.lyrics(for: track)
+        let second = try await client.lyrics(for: track)
+
+        XCTAssertEqual(first.availability, .synced)
+        XCTAssertEqual(first.syncedLines, [
+            LyricLine(timeMs: 1_000, text: "One"),
+            LyricLine(timeMs: 2_000, text: "Two")
+        ])
+        XCTAssertEqual(second.syncedLines, first.syncedLines)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1, "The second lookup should use the cache")
+
+        let request = try XCTUnwrap(StubURLProtocol.requests.first)
+        XCTAssertEqual(request.url?.path(), "/api/get")
+        XCTAssertEqual(request.queryFields, [
+            "track_name": "Song & Dance",
+            "artist_name": "Artist",
+            "album_name": "Album",
+            "duration": "180"
+        ])
+    }
+
+    func testSearchPicksSyncedLyricsOfTheRightLength() async throws {
+        StubURLProtocol.install { request in
+            guard request.url?.path() == "/api/search" else { return .init(404) }
+            return .init(200, """
+            [
+              {"duration": 240, "syncedLyrics": "[00:01.00] Wrong version"},
+              {"duration": 180, "plainLyrics": "Right length, no timing"},
+              {"duration": 181, "syncedLyrics": "[00:01.00] Right version"}
+            ]
+            """)
+        }
+
+        let lyrics = try await client.lyrics(for: makeTrack())
+
+        XCTAssertEqual(lyrics.availability, .synced)
+        XCTAssertEqual(lyrics.syncedLines.map(\.text), ["Right version"])
+        XCTAssertEqual(StubURLProtocol.requests.compactMap { $0.url?.path() }, ["/api/get", "/api/search"])
+    }
+
+    func testSearchWithOnlyOtherVersionsFindsNoLyrics() async throws {
+        StubURLProtocol.install { request in
+            guard request.url?.path() == "/api/search" else { return .init(404) }
+            return .init(200, #"[{"duration": 240, "syncedLyrics": "[00:01.00] Wrong version"}]"#)
+        }
+
+        let lyrics = try await client.lyrics(for: makeTrack())
+
+        XCTAssertEqual(lyrics.availability, .missing)
+        XCTAssertTrue(lyrics.syncedLines.isEmpty)
+    }
+
+    func testUntimedLyricsArePlainOnly() async throws {
+        StubURLProtocol.install { _ in .init(200, #"{"syncedLyrics":"","plainLyrics":"One\n\nTwo"}"#) }
+
+        let lyrics = try await client.lyrics(for: makeTrack())
+
+        XCTAssertEqual(lyrics.availability, .plainOnly)
+        XCTAssertEqual(lyrics.plainLines, ["One", "Two"])
+    }
+
+    func testInstrumentalTrack() async throws {
+        StubURLProtocol.install { _ in .init(200, #"{"instrumental":true,"syncedLyrics":null,"plainLyrics":null}"#) }
+
+        let lyrics = try await client.lyrics(for: makeTrack())
+
+        XCTAssertEqual(lyrics.availability, .instrumental)
+    }
+}
