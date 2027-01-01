@@ -166,10 +166,21 @@ The Dashboard Live Activity remains the surface to use in the car.
 ## Project layout
 
 - `CarPlayLyrics/` — iPhone app: Spotify sign-in, lyrics screen, session button.
+  - `Ports/` — what the app needs from any music player (`MusicConnector`) and any lyrics service (`LyricsProviding`).
+  - `Session/` — the main logic. It uses only the ports, so it does not know about Spotify.
+  - `Spotify/` and `Lyrics/` — the connectors behind those ports.
 - `CarPlayLyricsWidget/` — Live Activity and the small CarPlay / Home Screen widget.
 - `Shared/` — LRC parser, lyric timing, and the Live Activity data.
 - `CarPlayLyricsTests/` — unit tests for lyrics parsing and timing, Spotify tokens, lyrics lookup, song changes, and the session. They use made-up responses, never the real services.
 - `CarPlayLyrics.xcodeproj` — open this in Xcode.
+
+### Add another music player
+
+1. Write a type that conforms to `MusicConnector`. `SpotifyConnector` is the example to follow.
+2. Make its errors conform to `ServiceError`, so the app knows when to wait or ask for a new sign-in.
+3. Pass it to the session in `CarPlayLyricsApp.swift`, the only place that chooses a player.
+
+The app uses one player at a time, and it has no screen to choose between players yet. The Settings screen still holds Spotify's Client ID and redirect URI.
 
 To run the unit tests on a Mac with Xcode:
 
