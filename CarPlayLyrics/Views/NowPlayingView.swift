@@ -137,7 +137,13 @@ struct NowPlayingView: View {
     private var emptyTitle: String {
         switch session.availability {
         case .instrumental: return "Instrumental"
-        case .missing: return session.track == nil ? "Waiting for Spotify" : "No lyrics found"
+        case .missing:
+            if session.track == nil { return "Waiting for Spotify" }
+            switch session.lookup {
+            case .loading: return "Loading lyrics…"
+            case .loaded: return "No lyrics found"
+            case .failed: return "Could not load lyrics"
+            }
         case .plainOnly: return "No synced lyrics"
         case .synced: return "Waiting for Spotify"
         }
@@ -150,6 +156,10 @@ struct NowPlayingView: View {
         if session.availability == .instrumental {
             return "This track is marked as instrumental."
         }
-        return "LRCLIB does not have lyrics for this song yet."
+        switch session.lookup {
+        case .loading: return "Looking for this song on LRCLIB."
+        case .loaded: return "LRCLIB does not have lyrics for this song yet."
+        case .failed: return "The app will keep trying while this song plays."
+        }
     }
 }
