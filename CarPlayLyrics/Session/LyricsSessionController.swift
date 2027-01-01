@@ -21,6 +21,8 @@ final class LyricsSessionController: ObservableObject {
     @Published var position: LyricPosition = .empty
     @Published var statusMessage = ""
     @Published var errorMessage: String?
+    /// Without location access, iOS can freeze the lyrics while another app is open.
+    @Published private(set) var isLocationRefused = false
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
@@ -28,6 +30,7 @@ final class LyricsSessionController: ObservableObject {
     private let connector: MusicConnector
     private let lyricsClient: LyricsProviding
     private let audioKeeper = BackgroundAudioKeeper()
+    private let locationKeeper = BackgroundLocationKeeper()
     private let liveActivity = LiveActivityController()
 
     private var pollTask: Task<Void, Never>?
@@ -44,6 +47,9 @@ final class LyricsSessionController: ObservableObject {
         self.lyricsClient = lyricsClient
         isSignedIn = connector.isSignedIn
         statusMessage = isSignedIn ? readyMessage : signedOutMessage
+        locationKeeper.onRefusalChange = { [weak self] refused in
+            Task { @MainActor in self?.isLocationRefused = refused }
+        }
     }
 
     /// The connected player's name, for on-screen text.
@@ -107,6 +113,8 @@ final class LyricsSessionController: ObservableObject {
         } catch {
             errorMessage = "Could not start the Live Activity: \(error.localizedDescription)"
         }
+        // After the Live Activity, which has to start before the permission question covers the app.
+        locationKeeper.start()
         startLoops(includeLiveActivity: true)
         publishSnapshot()
     }
@@ -118,6 +126,7 @@ final class LyricsSessionController: ObservableObject {
         pollTask = nil
         tickTask = nil
         audioKeeper.stop()
+        locationKeeper.stop()
         await liveActivity.end()
         SharedLyricsStore.save(.idle)
         statusMessage = isSignedIn
