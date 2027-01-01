@@ -15,7 +15,7 @@ final class SessionBasicsTests: XCTestCase {
     }
 
     private func makeController() -> LyricsSessionController {
-        let controller = LyricsSessionController()
+        let controller = LyricsSessionController(connector: SpotifyConnector(), lyricsClient: LRCLIBClient())
         controller.lyricOffsetMs = 0
         return controller
     }

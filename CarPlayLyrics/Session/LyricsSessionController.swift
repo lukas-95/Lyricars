@@ -1,6 +1,14 @@
 import Foundation
 import SwiftUI
 
+/// Where the lyrics lookup for the current track stands. `availability` only
+/// describes the song once this is `.loaded`.
+enum LyricsLookup: Equatable {
+    case loading
+    case loaded
+    case failed
+}
+
 @MainActor
 final class LyricsSessionController: ObservableObject {
     @Published var isSignedIn = false
@@ -9,16 +17,16 @@ final class LyricsSessionController: ObservableObject {
     @Published var syncedLines: [LyricLine] = []
     @Published var plainLines: [String] = []
     @Published var availability: LyricsAvailability = .missing
+    @Published private(set) var lookup: LyricsLookup = .loading
     @Published var position: LyricPosition = .empty
-    @Published var statusMessage = "Sign in to Spotify to see lyrics."
+    @Published var statusMessage = ""
     @Published var errorMessage: String?
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
 
-    let auth = SpotifyAuth()
-    private lazy var player = SpotifyPlayerClient(auth: auth)
-    private let lyricsClient = LRCLIBClient()
+    private let connector: MusicConnector
+    private let lyricsClient: LyricsProviding
     private let audioKeeper = BackgroundAudioKeeper()
     private let liveActivity = LiveActivityController()
 
@@ -28,12 +36,25 @@ final class LyricsSessionController: ObservableObject {
     private var loadedTrackID: String?
     private var pauseUntil: Date?
     private var lyricsFetchTrackID: String?
+    /// Kept apart from `errorMessage` so a successful player check does not erase it.
+    private var lyricsErrorMessage: String?
 
-    init() {
-        isSignedIn = auth.isSignedIn
-        if isSignedIn {
-            statusMessage = "Play a song in Spotify, then start the CarPlay session."
-        }
+    init(connector: MusicConnector, lyricsClient: LyricsProviding) {
+        self.connector = connector
+        self.lyricsClient = lyricsClient
+        isSignedIn = connector.isSignedIn
+        statusMessage = isSignedIn ? readyMessage : signedOutMessage
+    }
+
+    /// The connected player's name, for on-screen text.
+    var playerName: String { connector.name }
+
+    private var readyMessage: String {
+        "Play a song in \(playerName), then start the CarPlay session."
+    }
+
+    private var signedOutMessage: String {
+        "Sign in to \(playerName) to see lyrics."
     }
 
     func saveSettings() {
@@ -48,9 +69,9 @@ final class LyricsSessionController: ObservableObject {
         errorMessage = nil
         saveSettings()
         do {
-            try await auth.signIn()
+            try await connector.signIn()
             isSignedIn = true
-            statusMessage = "Play a song in Spotify, then start the CarPlay session."
+            statusMessage = readyMessage
             startLoops(includeLiveActivity: false)
         } catch {
             errorMessage = error.localizedDescription
@@ -59,19 +80,18 @@ final class LyricsSessionController: ObservableObject {
 
     func signOut() {
         Task { await stopSession() }
-        auth.signOut()
+        connector.signOut()
         isSignedIn = false
         track = nil
-        syncedLines = []
-        plainLines = []
+        clearLyrics()
         position = .empty
-        statusMessage = "Sign in to Spotify to see lyrics."
+        statusMessage = signedOutMessage
     }
 
     func startSession() async {
         errorMessage = nil
         guard isSignedIn else {
-            errorMessage = "Sign in to Spotify first."
+            errorMessage = "Sign in to \(playerName) first."
             return
         }
         guard ActivityAuthorization.areEnabled else {
@@ -102,14 +122,14 @@ final class LyricsSessionController: ObservableObject {
         SharedLyricsStore.save(.idle)
         statusMessage = isSignedIn
             ? "Session stopped. Start it again before you drive."
-            : "Sign in to Spotify to see lyrics."
+            : signedOutMessage
         if isSignedIn {
             startLoops(includeLiveActivity: false)
         }
     }
 
     func refreshOnce() async {
-        await pollSpotify()
+        await pollPlayer()
         updatePosition(at: Date())
         await pushLiveState()
     }
@@ -144,7 +164,7 @@ final class LyricsSessionController: ObservableObject {
                 } else if !self.isSignedIn {
                     break
                 }
-                await self.pollSpotify()
+                await self.pollPlayer()
                 let delay = self.nextPollDelay()
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
@@ -175,28 +195,26 @@ final class LyricsSessionController: ObservableObject {
         return track.isPlaying ? AppConfig.playingPollInterval : AppConfig.pausedPollInterval
     }
 
-    private func pollSpotify() async {
+    private func pollPlayer() async {
         if let pauseUntil, pauseUntil > Date() { return }
         do {
-            let playing = try await player.currentlyPlaying()
+            let playing = try await connector.currentlyPlaying()
             pauseUntil = nil
             apply(playing)
+            // The player answered, so only a lyrics error can still be current.
+            errorMessage = lyricsErrorMessage
             if let playing {
                 await loadLyricsIfNeeded(for: playing)
             }
-            errorMessage = nil
-        } catch let error as SpotifyPlayerError {
-            switch error {
-            case .unauthorized:
-                errorMessage = error.localizedDescription
-                isSignedIn = auth.isSignedIn
-            case .rateLimited(let retryAfter, _):
-                pauseUntil = Date().addingTimeInterval(retryAfter)
-                errorMessage = error.localizedDescription
-            case .forbidden, .http:
-                errorMessage = error.localizedDescription
-            }
         } catch {
+            if let failure = error as? ServiceError {
+                if let retryAfter = failure.retryAfter {
+                    pauseUntil = Date().addingTimeInterval(retryAfter)
+                }
+                if failure.endsSignIn {
+                    isSignedIn = connector.isSignedIn
+                }
+            }
             errorMessage = error.localizedDescription
         }
     }
@@ -206,12 +224,9 @@ final class LyricsSessionController: ObservableObject {
         track = playing
         guard let playing else {
             clock = nil
-            syncedLines = []
-            plainLines = []
-            availability = .missing
-            loadedTrackID = nil
+            clearLyrics()
             position = .empty
-            statusMessage = "Nothing is playing on Spotify."
+            statusMessage = "Nothing is playing on \(playerName)."
             return
         }
 
@@ -224,10 +239,22 @@ final class LyricsSessionController: ObservableObject {
         )
 
         if previousID != playing.id {
+            clearLyrics()
+            updatePosition(at: Date())
             statusMessage = playing.isPlaying ? "Loading lyrics…" : "Paused"
         } else if !playing.isPlaying {
             statusMessage = "Paused"
         }
+    }
+
+    /// Forgets everything that belongs to the previous track.
+    private func clearLyrics() {
+        syncedLines = []
+        plainLines = []
+        availability = .missing
+        lookup = .loading
+        loadedTrackID = nil
+        lyricsErrorMessage = nil
     }
 
     private func loadLyricsIfNeeded(for track: NowPlayingTrack) async {
@@ -243,6 +270,9 @@ final class LyricsSessionController: ObservableObject {
             syncedLines = fetched.syncedLines
             plainLines = fetched.plainLines
             loadedTrackID = track.id
+            lookup = .loaded
+            lyricsErrorMessage = nil
+            errorMessage = nil
             switch fetched.availability {
             case .synced:
                 statusMessage = track.isPlaying ? "Synced lyrics" : "Paused"
@@ -253,13 +283,18 @@ final class LyricsSessionController: ObservableObject {
             case .missing:
                 statusMessage = "No lyrics found"
             }
-        } catch let error as LRCLIBError {
-            if case .rateLimited(let retry) = error {
-                pauseUntil = Date().addingTimeInterval(retry)
-            }
-            errorMessage = error.localizedDescription
         } catch {
-            errorMessage = error.localizedDescription
+            if let retryAfter = (error as? ServiceError)?.retryAfter {
+                pauseUntil = Date().addingTimeInterval(retryAfter)
+            }
+            // Restarting the loops cancels the lookup; the next poll retries it.
+            if Task.isCancelled || error is CancellationError { return }
+            // The song may have changed while this lookup was running.
+            guard self.track?.id == track.id else { return }
+            lookup = .failed
+            lyricsErrorMessage = error.localizedDescription
+            errorMessage = lyricsErrorMessage
+            statusMessage = track.isPlaying ? "Could not load lyrics" : "Paused"
         }
     }
 
@@ -285,10 +320,18 @@ final class LyricsSessionController: ObservableObject {
             position = LyricPosition(currentIndex: nil, currentLine: "Instrumental", nextLine: "")
         case .missing:
             if track != nil {
-                position = LyricPosition(currentIndex: nil, currentLine: "No lyrics found", nextLine: "")
+                position = LyricPosition(currentIndex: nil, currentLine: missingLyricsText, nextLine: "")
             } else {
                 position = .empty
             }
+        }
+    }
+
+    private var missingLyricsText: String {
+        switch lookup {
+        case .loading: return "Loading lyrics…"
+        case .loaded: return "No lyrics found"
+        case .failed: return "Could not load lyrics"
         }
     }
 
@@ -297,7 +340,7 @@ final class LyricsSessionController: ObservableObject {
         let next: String
         if track == nil {
             current = "Nothing playing"
-            next = "Start Spotify"
+            next = "Start \(playerName)"
         } else if availability == .synced {
             current = position.currentLine.isEmpty ? (position.nextLine.isEmpty ? "…" : position.nextLine) : position.currentLine
             next = position.currentLine.isEmpty ? "" : position.nextLine

@@ -2,7 +2,11 @@ import SwiftUI
 
 @main
 struct CarPlayLyricsApp: App {
-    @StateObject private var session = LyricsSessionController()
+    /// The one place that chooses the music player and the lyrics service.
+    @StateObject private var session = LyricsSessionController(
+        connector: SpotifyConnector(),
+        lyricsClient: LRCLIBClient()
+    )
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {

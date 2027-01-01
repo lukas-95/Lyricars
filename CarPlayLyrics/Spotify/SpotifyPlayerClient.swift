@@ -1,15 +1,5 @@
 import Foundation
 
-struct NowPlayingTrack: Equatable {
-    var id: String
-    var name: String
-    var artist: String
-    var album: String
-    var durationMs: Int
-    var progressMs: Int
-    var isPlaying: Bool
-}
-
 enum SpotifyPlayerError: LocalizedError {
     case unauthorized
     case forbidden

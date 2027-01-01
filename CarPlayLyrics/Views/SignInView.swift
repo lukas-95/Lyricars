@@ -10,7 +10,7 @@ struct SignInView: View {
             Text("Lyrics for the car")
                 .font(.largeTitle.bold())
                 .foregroundStyle(.white)
-            Text("Sign in to Spotify so this app can see the song you are playing. The current line and the next line then show on the Lock Screen and on CarPlay.")
+            Text("Sign in to \(session.playerName) so this app can see the song you are playing. The current line and the next line then show on the Lock Screen and on CarPlay.")
                 .font(.body)
                 .foregroundStyle(Color.white.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
@@ -34,7 +34,7 @@ struct SignInView: View {
                     isSigningIn = false
                 }
             } label: {
-                Text(isSigningIn ? "Signing in…" : "Sign in with Spotify")
+                Text(isSigningIn ? "Signing in…" : "Sign in with \(session.playerName)")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)

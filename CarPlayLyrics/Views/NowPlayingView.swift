@@ -19,7 +19,7 @@ struct NowPlayingView: View {
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .lineLimit(2)
-            Text(session.track?.artist ?? "Play a song in Spotify")
+            Text(session.track?.artist ?? "Play a song in \(session.playerName)")
                 .font(.subheadline)
                 .foregroundStyle(Color.white.opacity(0.65))
             Text(session.statusMessage)
@@ -137,19 +137,29 @@ struct NowPlayingView: View {
     private var emptyTitle: String {
         switch session.availability {
         case .instrumental: return "Instrumental"
-        case .missing: return session.track == nil ? "Waiting for Spotify" : "No lyrics found"
+        case .missing:
+            if session.track == nil { return "Waiting for \(session.playerName)" }
+            switch session.lookup {
+            case .loading: return "Loading lyrics…"
+            case .loaded: return "No lyrics found"
+            case .failed: return "Could not load lyrics"
+            }
         case .plainOnly: return "No synced lyrics"
-        case .synced: return "Waiting for Spotify"
+        case .synced: return "Waiting for \(session.playerName)"
         }
     }
 
     private var emptyDetail: String {
         if session.track == nil {
-            return "Open Spotify and play a song. This screen follows along."
+            return "Open \(session.playerName) and play a song. This screen follows along."
         }
         if session.availability == .instrumental {
             return "This track is marked as instrumental."
         }
-        return "LRCLIB does not have lyrics for this song yet."
+        switch session.lookup {
+        case .loading: return "Looking for this song on LRCLIB."
+        case .loaded: return "LRCLIB does not have lyrics for this song yet."
+        case .failed: return "The app will keep trying while this song plays."
+        }
     }
 }
