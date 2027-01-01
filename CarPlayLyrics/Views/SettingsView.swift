@@ -40,7 +40,7 @@ struct SettingsView: View {
 
                 Section("Account") {
                     if session.isSignedIn {
-                        Button("Sign out of Spotify", role: .destructive) {
+                        Button("Sign out of \(session.playerName)", role: .destructive) {
                             session.signOut()
                             dismiss()
                         }

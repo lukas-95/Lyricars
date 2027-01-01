@@ -1,11 +1,5 @@
 import Foundation
 
-struct FetchedLyrics {
-    var availability: LyricsAvailability
-    var syncedLines: [LyricLine]
-    var plainLines: [String]
-}
-
 enum LRCLIBError: LocalizedError {
     case rateLimited(TimeInterval)
     case http(Int)
@@ -20,7 +14,14 @@ enum LRCLIBError: LocalizedError {
     }
 }
 
-final class LRCLIBClient {
+extension LRCLIBError: ServiceError {
+    var retryAfter: TimeInterval? {
+        guard case .rateLimited(let seconds) = self else { return nil }
+        return seconds
+    }
+}
+
+final class LRCLIBClient: LyricsProviding {
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics {
         if let cached = LyricsCache.load(trackID: track.id) {
             return materialize(cached)

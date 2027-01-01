@@ -19,7 +19,7 @@ struct NowPlayingView: View {
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .lineLimit(2)
-            Text(session.track?.artist ?? "Play a song in Spotify")
+            Text(session.track?.artist ?? "Play a song in \(session.playerName)")
                 .font(.subheadline)
                 .foregroundStyle(Color.white.opacity(0.65))
             Text(session.statusMessage)
@@ -138,20 +138,20 @@ struct NowPlayingView: View {
         switch session.availability {
         case .instrumental: return "Instrumental"
         case .missing:
-            if session.track == nil { return "Waiting for Spotify" }
+            if session.track == nil { return "Waiting for \(session.playerName)" }
             switch session.lookup {
             case .loading: return "Loading lyrics…"
             case .loaded: return "No lyrics found"
             case .failed: return "Could not load lyrics"
             }
         case .plainOnly: return "No synced lyrics"
-        case .synced: return "Waiting for Spotify"
+        case .synced: return "Waiting for \(session.playerName)"
         }
     }
 
     private var emptyDetail: String {
         if session.track == nil {
-            return "Open Spotify and play a song. This screen follows along."
+            return "Open \(session.playerName) and play a song. This screen follows along."
         }
         if session.availability == .instrumental {
             return "This track is marked as instrumental."

@@ -10,7 +10,7 @@ final class SongChangeTests: XCTestCase {
     override func setUp() async throws {
         player = FakePlayer()
         lyrics = FakeLyrics()
-        session = LyricsSessionController(player: player, lyricsClient: lyrics)
+        session = LyricsSessionController(connector: player, lyricsClient: lyrics)
     }
 
     func testSkipClearsOldLinesWhileNewLyricsLoad() async {
@@ -160,12 +160,17 @@ final class SongChangeTests: XCTestCase {
 }
 
 @MainActor
-private final class FakePlayer: NowPlayingProviding {
+private final class FakePlayer: MusicConnector {
+    let name = "Test Player"
+    var isSignedIn = true
     var result: Result<NowPlayingTrack?, Error> = .success(nil)
 
     func currentlyPlaying() async throws -> NowPlayingTrack? {
         try result.get()
     }
+
+    func signIn() async throws {}
+    func signOut() {}
 }
 
 @MainActor
