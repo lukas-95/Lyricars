@@ -168,7 +168,7 @@ The Dashboard Live Activity remains the surface to use in the car.
 - `CarPlayLyrics/` — iPhone app: Spotify sign-in, lyrics screen, session button.
 - `CarPlayLyricsWidget/` — Live Activity and the small CarPlay / Home Screen widget.
 - `Shared/` — LRC parser, lyric timing, and the Live Activity data.
-- `CarPlayLyricsTests/` — unit tests for the LRC parser and lyric-position sync.
+- `CarPlayLyricsTests/` — unit tests for lyrics parsing and timing, Spotify tokens, lyrics lookup, and the session. They use made-up responses, never the real services.
 - `CarPlayLyrics.xcodeproj` — open this in Xcode.
 
 To run the unit tests on a Mac with Xcode:
@@ -178,3 +178,5 @@ xcodebuild test -project CarPlayLyrics.xcodeproj -scheme CarPlayLyrics -destinat
 ```
 
 Use a simulator name that exists on that Mac. `xcrun simctl list devices available` lists them.
+
+GitHub also builds the app and runs these tests on every pull request (`.github/workflows/ci.yml`). It needs no Apple account or certificate.
