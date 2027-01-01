@@ -29,6 +29,7 @@
 		31C8F15B38B54264B9DB03A4 /* LyricsActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 114E9DA792C0A45193E0B9E5 /* LyricsActivityAttributes.swift */; };
 		3F59D5961F9CFCFF6B799789 /* LyricModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520B39B0F9753BE439612D80 /* LyricModels.swift */; };
 		40817C882F6B20888CD3DD63 /* LRCParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDFDA195EE8FC0B5EE24CACC /* LRCParser.swift */; };
+		D3A0000000000000000000D2 /* BackgroundLocationKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000D1 /* BackgroundLocationKeeper.swift */; };
 		4BC3E5CEEC7917B0D93690CF /* BackgroundAudioKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67427DF8DFBC5D6CE24CD1B3 /* BackgroundAudioKeeper.swift */; };
 		5EE20788227B41823D493950 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9934DB08EBC479721D4EBD /* RootView.swift */; };
 		62D5E3C828FC9ADCE476E6F5 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */; };
@@ -110,6 +111,7 @@
 		36D17F182770677B6E6F2D9D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		47C0CD6B7C016DCBB24D26D3 /* LyricsLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsLiveActivity.swift; sourceTree = "<group>"; };
 		520B39B0F9753BE439612D80 /* LyricModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricModels.swift; sourceTree = "<group>"; };
+		D3A0000000000000000000D1 /* BackgroundLocationKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundLocationKeeper.swift; sourceTree = "<group>"; };
 		67427DF8DFBC5D6CE24CD1B3 /* BackgroundAudioKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundAudioKeeper.swift; sourceTree = "<group>"; };
 		6946AFD046B92EB8CC7D2BC1 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		6AE1FF862E874D2820024249 /* LyricsSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsSessionController.swift; sourceTree = "<group>"; };
@@ -136,6 +138,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		D3A0000000000000000000E1 /* Location */ = {
+			isa = PBXGroup;
+			children = (
+				D3A0000000000000000000D1 /* BackgroundLocationKeeper.swift */,
+			);
+			path = Location;
+			sourceTree = "<group>";
+		};
 		D3A0000000000000000000C1 /* Demo */ = {
 			isa = PBXGroup;
 			children = (
@@ -255,6 +265,7 @@
 				D4AA8A346450D13E2523EE5A /* Lyrics */,
 				1204D0935FBB76A63B5BB312 /* Session */,
 				D3A0000000000000000000C1 /* Demo */,
+				D3A0000000000000000000E1 /* Location */,
 				23B521EB188C8779E63F18FB /* Ports */,
 				1C16ADBA913BA5A787A41FC3 /* Spotify */,
 				6FA8009A7F67FE1E11E09D1D /* Storage */,
@@ -415,6 +426,7 @@
 				860DC7EB3B194416505C0AF3 /* ActivityKitAvailability.swift in Sources */,
 				EB0AF130BC7EA96760DDB967 /* AppConfig.swift in Sources */,
 				4BC3E5CEEC7917B0D93690CF /* BackgroundAudioKeeper.swift in Sources */,
+				D3A0000000000000000000D2 /* BackgroundLocationKeeper.swift in Sources */,
 				DCDD9B132FA47657EDF5D625 /* CarPlayLyricsApp.swift in Sources */,
 				1FABC003B20D98B77C598835 /* KeychainStore.swift in Sources */,
 				AEB552F468E60446CAA5D9AE /* LRCLIBClient.swift in Sources */,

@@ -12,6 +12,8 @@ A Live Activity cannot fetch Spotify or lyrics by itself. Something has to updat
 
 To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with Spotify, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that Lyricars is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
 
+Audio alone is not enough on a real iPhone: iOS can [refuse Live Activity updates](https://developer.apple.com/forums/thread/748569) from an app that stays awake only by playing audio. So the app also uses location while a session runs. It ignores every position, and saves and sends none. iOS asks for permission the first time and shows that Lyricars is using location.
+
 Between Spotify checks, the app estimates the song position from the last `progress_ms` and the clock. Lyric lines change from that estimate, so the app does not need to ask Spotify several times a second.
 
 ## What you need
@@ -99,7 +101,7 @@ In the app:
 4. Tap **Done**.
 5. Tap **Sign in with Spotify** and approve access.
 6. Play a song in Spotify. The phone screen should show the timed lyrics.
-7. Tap **Start CarPlay lyrics** before you drive. Leave that session running. You can lock the iPhone.
+7. Tap **Start CarPlay lyrics** before you drive. Choose **Allow While Using App** when iOS asks about location. Leave that session running. You can lock the iPhone.
 
 If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
 
@@ -139,7 +141,8 @@ Reinstalling before day 7 does not always start a fresh 7 days from the new inst
 - CarPlay itself is not verified from this Mac build. The Live Activity and widget are built for the iOS 26 CarPlay surfaces, but the car screen, wireless delay, and Dashboard layout need a real iPhone and a real CarPlay connection.
 - Spotify login, currently-playing updates, and token refresh need your Client ID and your Spotify account. Those calls were not exercised here.
 - LRCLIB is a free community lyrics database. Some songs have no lyrics, some have only untimed lyrics, and a radio edit can match the wrong version. Untimed lyrics show on the phone with a clear “No synced lyrics” state and do not pretend to follow the song.
-- The silent audio session is what keeps updates alive while the phone is locked. If iOS stops that audio, lyric updates stop until you open the app again. A phone call or another audio interruption can pause it; the app tries to start the silent loop again when the interruption ends.
+- Without location access, lyrics can freeze while another app is open on the iPhone.
+- The silent audio session is part of what keeps updates alive while the phone is locked. If iOS stops that audio, lyric updates stop until you open the app again. A phone call or another audio interruption can pause it; the app tries to start the silent loop again when the interruption ends.
 - A Live Activity can stay active for up to 8 hours. If a drive runs longer, open the app and start the session again.
 - Lock Screen and CarPlay Live Activities need Live Activities turned on for this app.
 - The CarPlay widget depends on the App Group. The Live Activity does not.

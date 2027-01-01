@@ -129,6 +129,12 @@ struct NowPlayingView: View {
                 .font(.caption)
                 .foregroundStyle(Color.white.opacity(0.55))
                 .multilineTextAlignment(.center)
+            if session.isSessionActive, session.isLocationRefused {
+                Text("Lyrics can freeze while another app is open. To prevent it, allow location for Lyricars in iPhone Settings. Your location is never saved or sent.")
+                    .font(.caption)
+                    .foregroundStyle(Color.orange)
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(20)
         .background(Color.black)
