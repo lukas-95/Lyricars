@@ -182,6 +182,19 @@ The Dashboard Live Activity remains the surface to use in the car.
 
 The app uses one player at a time, and it has no screen to choose between players yet. The Settings screen still holds Spotify's Client ID and redirect URI.
 
+### Try it without Spotify
+
+Debug builds include a demo player that needs no account or Client ID. It makes no sound. It starts the CarPlay session by itself and repeats 90 seconds of numbered lines with a skip and a pause.
+
+In Xcode, add `-demo` under **Product → Scheme → Edit Scheme → Run → Arguments**, or launch an installed build from Terminal:
+
+```bash
+xcrun simctl launch booted com.lucas.carplaylyrics -demo
+xcrun devicectl device process launch --device <device> com.lucas.carplaylyrics -- -demo
+```
+
+The iPhone simulator shows the app and the Lock Screen. To see CarPlay without a car, connect a real iPhone to the Mac and use Apple's [CarPlay Simulator](https://developer.apple.com/documentation/carplay/testing-your-app-in-carplay-simulator). The demo does not check timing against real music.
+
 To run the unit tests on a Mac with Xcode:
 
 ```bash
