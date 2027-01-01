@@ -1,0 +1,64 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    # The app targets iOS 26, so it needs the Xcode 26 SDK and simulators.
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DESTINATION: platform=iOS Simulator,name=iPhone 17
+    defaults:
+      run:
+        shell: bash # Turns on pipefail, so a failed xcodebuild fails the step.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # No certificate or team is needed. The "-" identity is a local ad hoc
+      # signature: without it the simulator refuses the app access to the
+      # Keychain, which the sign-in tests use.
+      - name: Build
+        run: |
+          xcodebuild build-for-testing \
+            -project CarPlayLyrics.xcodeproj \
+            -scheme CarPlayLyrics \
+            -destination "$DESTINATION" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY=- \
+            | xcbeautify --renderer github-actions
+
+      - name: Test
+        run: |
+          xcodebuild test-without-building \
+            -project CarPlayLyrics.xcodeproj \
+            -scheme CarPlayLyrics \
+            -destination "$DESTINATION" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Tests.xcresult \
+            | xcbeautify --renderer github-actions
+
+      - name: Keep the test results if something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: build/Tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
