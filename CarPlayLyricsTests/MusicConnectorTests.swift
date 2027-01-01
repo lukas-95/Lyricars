@@ -29,6 +29,24 @@ final class MusicConnectorTests: XCTestCase {
         XCTAssertEqual(session.position.currentLine, "A line")
     }
 
+    func testResumingTheSameSongClearsPaused() async {
+        var song = NowPlayingTrack(
+            id: "other:1",
+            name: "Song",
+            artist: "Artist",
+            album: "Album",
+            durationMs: 200_000,
+            progressMs: 10_000,
+            isPlaying: true
+        )
+        for (isPlaying, status) in [(true, "Synced lyrics"), (false, "Paused"), (true, "Synced lyrics")] {
+            song.isPlaying = isPlaying
+            connector.result = .success(song)
+            await session.refreshOnce()
+            XCTAssertEqual(session.statusMessage, status)
+        }
+    }
+
     func testMessagesNameTheConnectedPlayer() async {
         XCTAssertEqual(session.statusMessage, "Play a song in Other Player, then start the CarPlay session.")
 

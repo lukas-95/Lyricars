@@ -221,6 +221,7 @@ final class LyricsSessionController: ObservableObject {
 
     private func apply(_ playing: NowPlayingTrack?) {
         let previousID = track?.id
+        let wasPaused = track?.isPlaying == false
         track = playing
         guard let playing else {
             clock = nil
@@ -244,6 +245,23 @@ final class LyricsSessionController: ObservableObject {
             statusMessage = playing.isPlaying ? "Loading lyrics…" : "Paused"
         } else if !playing.isPlaying {
             statusMessage = "Paused"
+        } else if wasPaused {
+            statusMessage = playingStatus
+        }
+    }
+
+    /// What to say about the current track's lyrics while it plays.
+    private var playingStatus: String {
+        switch lookup {
+        case .loading: return "Loading lyrics…"
+        case .failed: return "Could not load lyrics"
+        case .loaded:
+            switch availability {
+            case .synced: return "Synced lyrics"
+            case .plainOnly: return "No synced lyrics"
+            case .instrumental: return "Instrumental"
+            case .missing: return "No lyrics found"
+            }
         }
     }
 
@@ -273,16 +291,7 @@ final class LyricsSessionController: ObservableObject {
             lookup = .loaded
             lyricsErrorMessage = nil
             errorMessage = nil
-            switch fetched.availability {
-            case .synced:
-                statusMessage = track.isPlaying ? "Synced lyrics" : "Paused"
-            case .plainOnly:
-                statusMessage = "No synced lyrics"
-            case .instrumental:
-                statusMessage = "Instrumental"
-            case .missing:
-                statusMessage = "No lyrics found"
-            }
+            statusMessage = availability == .synced && !track.isPlaying ? "Paused" : playingStatus
         } catch {
             if let retryAfter = (error as? ServiceError)?.retryAfter {
                 pauseUntil = Date().addingTimeInterval(retryAfter)
