@@ -110,11 +110,13 @@ Do this once, while parked:
 1. Connect the iPhone to CarPlay, wired or wireless, and wait until CarPlay is on the car screen.
 2. On the iPhone, open **Settings → General → CarPlay**.
 3. Tap your car.
-4. Confirm Live Activities are allowed. If you see a Live Activities switch for the car or for Lyricars, turn it on.
+4. On the CarPlay screen itself, open **Settings** and turn on **Live Activities**. While it is off, CarPlay hides the lyrics.
 5. Tap **Widgets**, add **Lyricars**, and place it where you can glance at it.
 6. On the iPhone, open **Settings → Lyricars** and make sure **Live Activities** is on.
 
-Then play Spotify and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. The widget can lag, because iOS decides how often a widget redraws.
+Then play Spotify and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. Apple fixes its size, so on CarPlay it shows only the current line, as large as fits. The widget can lag, because iOS decides how often a widget redraws.
+
+To see lyrics beside Waze or another navigation app, stay on the CarPlay Dashboard, where the map and the Live Activity share the screen. When the navigation app fills the screen, CarPlay does not keep the lyrics on it.
 
 The lyrics pause when Spotify pauses, and they follow a skip to the next song.
 

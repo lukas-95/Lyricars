@@ -93,26 +93,23 @@ struct LiveActivityLockScreenView: View {
         .padding(16)
     }
 
+    /// CarPlay fixes the card's size (240x100 points at most), so the current line gets all of it.
+    /// Long lines shrink to fit.
     private var carPlayBody: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(state.currentLine)
-                .font(.title3.bold())
-                .foregroundStyle(.white)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-            if !state.nextLine.isEmpty {
-                Text(state.nextLine)
-                    .font(.subheadline)
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
+                .lineLimit(3)
+                .minimumScaleFactor(0.4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            if state.status == "Paused" {
+                Label("Paused", systemImage: "pause.fill")
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
             }
-            Text(state.isPlaying ? state.trackName : "Paused · \(state.trackName)")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.55))
-                .lineLimit(1)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
     }
 }
