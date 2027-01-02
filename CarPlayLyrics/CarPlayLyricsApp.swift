@@ -33,6 +33,6 @@ struct CarPlayLyricsApp: App {
             return LyricsSessionController(connector: DemoConnector(), lyricsClient: DemoLyrics())
         }
         #endif
-        return LyricsSessionController(connector: SpotifyConnector(), lyricsClient: LRCLIBClient())
+        return LyricsSessionController(connector: AppleMusicConnector(), lyricsClient: LRCLIBClient())
     }
 }

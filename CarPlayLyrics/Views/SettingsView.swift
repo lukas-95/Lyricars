@@ -7,26 +7,28 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Spotify developer app") {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Client ID")
-                            .font(.caption)
+                if session.needsClientID {
+                    Section("Spotify developer app") {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Client ID")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            TextField("Paste the Client ID", text: $session.clientID)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Redirect URI")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            TextField("Redirect URI", text: $session.redirectURI)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
+                        Text("Register this exact redirect URI in the Spotify dashboard: \(AppConfig.defaultRedirectURI)")
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
-                        TextField("Paste the Client ID", text: $session.clientID)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
                     }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Redirect URI")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        TextField("Redirect URI", text: $session.redirectURI)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                    }
-                    Text("Register this exact redirect URI in the Spotify dashboard: \(AppConfig.defaultRedirectURI)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
 
                 Section("Lyric timing") {

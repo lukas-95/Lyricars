@@ -55,6 +55,8 @@ final class LyricsSessionController: ObservableObject {
     /// The connected player's name, for on-screen text.
     var playerName: String { connector.name }
 
+    var needsClientID: Bool { connector.needsClientID }
+
     private var readyMessage: String {
         "Play a song in \(playerName), then start the CarPlay session."
     }
@@ -200,6 +202,8 @@ final class LyricsSessionController: ObservableObject {
         if let pauseUntil, pauseUntil > Date() {
             return pauseUntil.timeIntervalSinceNow
         }
+        // A failed lookup is retried on every check, so keep the slower pace for the lyrics service.
+        if let interval = connector.pollInterval, lookup != .failed { return interval }
         guard let track else { return AppConfig.idlePollInterval }
         return track.isPlaying ? AppConfig.playingPollInterval : AppConfig.pausedPollInterval
     }

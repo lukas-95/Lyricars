@@ -27,7 +27,7 @@ struct SharedLyricsSnapshot: Codable, Equatable {
         trackName: "Lyricars",
         artistName: "",
         currentLine: "Start a session on iPhone",
-        nextLine: "Lyrics appear here while Spotify plays",
+        nextLine: "Lyrics appear here while music plays",
         isPlaying: false,
         status: "Idle",
         updatedAt: Date(timeIntervalSince1970: 0)
