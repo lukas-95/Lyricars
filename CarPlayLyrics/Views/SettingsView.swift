@@ -4,6 +4,17 @@ struct SettingsView: View {
     @EnvironmentObject private var session: LyricsSessionController
     @Environment(\.dismiss) private var dismiss
 
+    private var textSizeValue: Binding<Double> {
+        Binding(
+            get: { Double(session.textSize) },
+            set: { session.textSize = Int($0.rounded()) }
+        )
+    }
+
+    private var textSizeRange: ClosedRange<Double> {
+        Double(LyricTextSize.range.lowerBound)...Double(LyricTextSize.range.upperBound)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -32,13 +43,17 @@ struct SettingsView: View {
                 }
 
                 Section("CarPlay text size") {
-                    Picker("CarPlay text size", selection: $session.textSize) {
-                        ForEach(LyricTextSize.allCases, id: \.self) { size in
-                            Text(size.label).tag(size)
-                        }
+                    LabeledContent("Font size", value: "\(session.textSize) pt")
+                        .monospacedDigit()
+                    Slider(value: textSizeValue, in: textSizeRange, step: 1) {
+                        Text("Font size")
+                    } minimumValueLabel: {
+                        Text("\(LyricTextSize.range.lowerBound)")
+                    } maximumValueLabel: {
+                        Text("\(LyricTextSize.range.upperBound)")
                     }
-                    .pickerStyle(.segmented)
-                    Text("Smaller text shows more lines of the song at once. The CarPlay Dashboard changes right away.")
+                    .accessibilityValue("\(session.textSize) points")
+                    Text("The font is San Francisco, Apple's system font. Smaller text shows more lines of the song at once. A line too long for the card is shown smaller than the size you pick.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

@@ -26,7 +26,7 @@ final class LyricsSessionController: ObservableObject {
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
-    @Published var textSize: LyricTextSize = SettingsStore.textSize {
+    @Published var textSize: Int = SettingsStore.textSize {
         didSet { SettingsStore.textSize = textSize }
     }
 
@@ -393,7 +393,7 @@ final class LyricsSessionController: ObservableObject {
                 ? LyricSync.upcomingLines(
                     in: syncedLines,
                     after: position.currentIndex,
-                    limit: textSize.upcomingLineCount
+                    limit: LyricTextSize.upcomingLineCount(points: textSize)
                 )
                 : []
         )

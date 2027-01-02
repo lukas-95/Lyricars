@@ -62,9 +62,8 @@ final class LyricSyncTests: XCTestCase {
     }
 
     func testSmallerTextShowsMoreLines() {
-        let sizes = LyricTextSize.allCases
-        XCTAssertEqual(sizes.map(\.upcomingLineCount), [5, 4, 3, 2, 1])
-        XCTAssertEqual(sizes.map(\.points), sizes.map(\.points).sorted())
+        let counts = [11, 14, 18, 24, 34].map(LyricTextSize.upcomingLineCount)
+        XCTAssertEqual(counts, [5, 4, 3, 2, 1])
     }
 
     func testClockInterpolatesOnlyWhilePlaying() {

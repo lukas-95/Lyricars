@@ -93,6 +93,8 @@ struct LiveActivityLockScreenView: View {
         .padding(16)
     }
 
+    private var textPoints: CGFloat { CGFloat(state.textSize) }
+
     /// CarPlay fixes the card's size (240x100 points at most), so the chosen text size decides how many
     /// lines of the song fit. The current line comes first, and only whole lines follow it.
     private var carPlayBody: some View {
@@ -117,11 +119,11 @@ struct LiveActivityLockScreenView: View {
     private func carPlayLines(upcoming count: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(state.currentLine)
-                .font(.system(size: state.textSize.points, weight: .bold))
+                .font(.system(size: textPoints, weight: .bold))
                 .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
             ForEach(0..<count, id: \.self) { index in
                 Text(state.upcomingLines[index])
-                    .font(.system(size: state.textSize.points, weight: .medium))
+                    .font(.system(size: textPoints, weight: .medium))
                     .foregroundStyle(.white.opacity(0.55))
             }
         }
@@ -131,9 +133,9 @@ struct LiveActivityLockScreenView: View {
     /// For a line too long for the card at the chosen size.
     private var shrunkCurrentLine: some View {
         Text(state.currentLine)
-            .font(.system(size: state.textSize.points, weight: .bold))
+            .font(.system(size: textPoints, weight: .bold))
             .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
-            .lineLimit(max(3, state.textSize.rows))
-            .minimumScaleFactor(min(1, 13 / state.textSize.points))
+            .lineLimit(max(3, LyricTextSize.upcomingLineCount(points: state.textSize) + 1))
+            .minimumScaleFactor(min(1, 13 / textPoints))
     }
 }

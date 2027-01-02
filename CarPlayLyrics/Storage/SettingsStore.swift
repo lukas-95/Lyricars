@@ -4,7 +4,7 @@ enum SettingsStore {
     private static let clientIDKey = "spotifyClientID"
     private static let redirectKey = "spotifyRedirectURI"
     private static let offsetKey = "lyricOffsetMs"
-    private static let textSizeKey = "lyricTextSize"
+    private static let textSizeKey = "lyricTextPoints"
 
     static var clientID: String {
         get {
@@ -36,8 +36,12 @@ enum SettingsStore {
         set { UserDefaults.standard.set(newValue, forKey: offsetKey) }
     }
 
-    static var textSize: LyricTextSize {
-        get { UserDefaults.standard.string(forKey: textSizeKey).flatMap(LyricTextSize.init) ?? .medium }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: textSizeKey) }
+    /// In points, always inside `LyricTextSize.range`.
+    static var textSize: Int {
+        get {
+            let saved = UserDefaults.standard.object(forKey: textSizeKey) as? Int ?? LyricTextSize.standard
+            return min(max(saved, LyricTextSize.range.lowerBound), LyricTextSize.range.upperBound)
+        }
+        set { UserDefaults.standard.set(newValue, forKey: textSizeKey) }
     }
 }
