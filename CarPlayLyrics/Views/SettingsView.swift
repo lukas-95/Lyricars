@@ -33,12 +33,12 @@ struct SettingsView: View {
 
                 Section("CarPlay text size") {
                     Picker("CarPlay text size", selection: $session.textSize) {
-                        Text("Small").tag(LyricTextSize.small)
-                        Text("Medium").tag(LyricTextSize.medium)
-                        Text("Large").tag(LyricTextSize.large)
+                        ForEach(LyricTextSize.allCases, id: \.self) { size in
+                            Text(size.label).tag(size)
+                        }
                     }
                     .pickerStyle(.segmented)
-                    Text("Changes the lyrics on the CarPlay Dashboard right away. Long lines shrink to fit.")
+                    Text("Smaller text shows more lines of the song at once. The CarPlay Dashboard changes right away.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

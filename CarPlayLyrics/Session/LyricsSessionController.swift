@@ -388,7 +388,14 @@ final class LyricsSessionController: ObservableObject {
             nextLine: next,
             isPlaying: track?.isPlaying ?? false,
             status: status,
-            textSize: textSize
+            textSize: textSize,
+            upcomingLines: track != nil && availability == .synced
+                ? LyricSync.upcomingLines(
+                    in: syncedLines,
+                    after: position.currentIndex,
+                    limit: textSize.upcomingLineCount
+                )
+                : []
         )
     }
 

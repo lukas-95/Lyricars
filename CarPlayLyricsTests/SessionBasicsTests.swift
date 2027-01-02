@@ -110,8 +110,8 @@ final class SessionBasicsTests: XCTestCase {
         let saved = SettingsStore.textSize
         defer { SettingsStore.textSize = saved }
 
-        makeController().textSize = .small
-        XCTAssertEqual(makeController().textSize, .small)
+        makeController().textSize = .extraSmall
+        XCTAssertEqual(makeController().textSize, .extraSmall)
 
         makeController().textSize = .large
         XCTAssertEqual(makeController().textSize, .large)

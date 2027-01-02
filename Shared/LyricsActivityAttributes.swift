@@ -1,17 +1,45 @@
 import ActivityKit
 import Foundation
 
-/// How big the current line is on the CarPlay Dashboard.
+/// How big the lyrics are on the CarPlay Dashboard. Smaller text leaves room for more lines.
 enum LyricTextSize: String, Codable, CaseIterable {
+    case extraSmall
     case small
     case medium
     case large
+    case extraLarge
 
     var points: Double {
         switch self {
-        case .small: return 18
-        case .medium: return 24
-        case .large: return 34
+        case .extraSmall: return 11
+        case .small: return 14
+        case .medium: return 18
+        case .large: return 24
+        case .extraLarge: return 34
+        }
+    }
+
+    /// The most rows of text that fit in the CarPlay card at this size.
+    var rows: Int {
+        switch self {
+        case .extraSmall: return 6
+        case .small: return 5
+        case .medium: return 4
+        case .large: return 3
+        case .extraLarge: return 2
+        }
+    }
+
+    /// How many lyric lines to send after the current one. CarPlay shows those that fit.
+    var upcomingLineCount: Int { rows - 1 }
+
+    var label: String {
+        switch self {
+        case .extraSmall: return "XS"
+        case .small: return "S"
+        case .medium: return "M"
+        case .large: return "L"
+        case .extraLarge: return "XL"
         }
     }
 }
@@ -26,6 +54,8 @@ struct LyricsActivityAttributes: ActivityAttributes {
         var status: String
         /// Sent with each update, because the widget cannot read the app's settings without an App Group.
         var textSize: LyricTextSize = .medium
+        /// The lines after `currentLine`, for CarPlay.
+        var upcomingLines: [String] = []
     }
 
     var sessionName: String
