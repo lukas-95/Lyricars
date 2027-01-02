@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 
 /// Saves the lyrics of every song downloaded on the iPhone, for trips without internet.
+/// It does nothing until the person turns it on in Settings.
 @MainActor
 final class OfflineLyricsSaver: ObservableObject {
     enum State: Equatable {
@@ -12,6 +13,13 @@ final class OfflineLyricsSaver: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    @Published var isOn = SettingsStore.offlineLyrics {
+        didSet {
+            guard isOn != oldValue else { return }
+            SettingsStore.offlineLyrics = isOn
+            if isOn { start() } else { cancel() }
+        }
+    }
 
     private let connector: MusicConnector
     private let lyrics: LyricsProviding
@@ -27,11 +35,28 @@ final class OfflineLyricsSaver: ObservableObject {
 
     var isAvailable: Bool { connector.canListDownloads }
 
+    /// Picks up songs downloaded since the last time, at most once a day.
+    func refreshIfDue() {
+        guard isOn, isAvailable, connector.isSignedIn else { return }
+        if let last = SettingsStore.offlineLyricsCheckedAt, Date().timeIntervalSince(last) < 86_400 { return }
+        start()
+    }
+
+    func deleteAll() {
+        isOn = false
+        LyricsCache.deleteAll()
+        SettingsStore.offlineLyricsCheckedAt = nil
+        state = .idle
+    }
+
     func start() {
-        guard task == nil else { return }
+        // Turned off and on again quickly: let the cancelled run end first.
+        guard task == nil || task?.isCancelled == true else { return }
+        let previous = task
         task = Task { [weak self] in
+            await previous?.value
             await self?.saveAll()
-            self?.task = nil
+            if !Task.isCancelled { self?.task = nil }
         }
     }
 
@@ -41,6 +66,7 @@ final class OfflineLyricsSaver: ObservableObject {
 
     /// Songs saved earlier are skipped quickly, so stopping and starting again continues where it was.
     func saveAll() async {
+        if Task.isCancelled { return }
         state = .saving(done: 0, total: 0)
         // iOS would pause the download when the screen locks.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -66,7 +92,12 @@ final class OfflineLyricsSaver: ObservableObject {
             }
             if !wasSaved { try? await Task.sleep(for: breakBetweenSongs) }
         }
-        state = Task.isCancelled ? .idle : .finished(timed: timed, total: songs.count)
+        if Task.isCancelled {
+            state = .idle
+        } else {
+            state = .finished(timed: timed, total: songs.count)
+            SettingsStore.offlineLyricsCheckedAt = Date()
+        }
     }
 
     private func fetch(_ song: NowPlayingTrack) async throws -> FetchedLyrics {

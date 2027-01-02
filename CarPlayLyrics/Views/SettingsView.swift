@@ -90,34 +90,56 @@ struct SettingsView: View {
 
 private struct OfflineLyricsSection: View {
     @ObservedObject var saver: OfflineLyricsSaver
+    @State private var savedBytes = 0
+    @State private var askToDelete = false
 
     var body: some View {
         Section("Offline lyrics") {
+            Toggle("Save lyrics of downloaded songs", isOn: $saver.isOn)
             switch saver.state {
             case .saving(let done, let total):
                 ProgressView(value: Double(done), total: Double(max(total, 1))) {
                     Text(total == 0 ? "Reading your songs…" : "Saving \(done) of \(total)")
                 }
-                Button("Stop", role: .cancel) { saver.cancel() }
             case .idle, .finished, .failed:
-                Button("Save lyrics of downloaded songs") { saver.start() }
+                if saver.isOn {
+                    Button("Check again now") { saver.start() }
+                }
+            }
+            if savedBytes > 0 {
+                Button("Delete saved lyrics (\(Int64(savedBytes).formatted(.byteCount(style: .file))))", role: .destructive) {
+                    askToDelete = true
+                }
+                .confirmationDialog("Delete all saved lyrics?", isPresented: $askToDelete, titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) {
+                        saver.deleteAll()
+                        savedBytes = LyricsCache.sizeInBytes()
+                    }
+                }
             }
             Text(note)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+        .onAppear { savedBytes = LyricsCache.sizeInBytes() }
+        .onChange(of: isSaving) { savedBytes = LyricsCache.sizeInBytes() }
+    }
+
+    private var isSaving: Bool {
+        if case .saving = saver.state { return true }
+        return false
     }
 
     private var note: String {
         switch saver.state {
         case .idle:
-            return "For trips without internet. First download the songs in the Music app, then tap here while you are online. Songs you play are also saved."
+            return "For trips without internet. Download the songs in the Music app first, then turn this on while you are online. The lyrics of songs you play are always saved."
         case .saving:
             return "Keep Lyricars open until it finishes."
         case .finished(_, total: 0):
             return "No downloaded songs found. Download them in the Music app first."
         case .finished(let timed, let total):
-            return "\(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service."
+            return "\(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service, or could not be loaded."
         case .failed(let message):
             return message
         }

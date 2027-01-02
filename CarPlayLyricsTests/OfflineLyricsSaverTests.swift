@@ -35,6 +35,24 @@ final class OfflineLyricsSaverTests: XCTestCase {
         XCTAssertEqual(saver.state, .finished(timed: 1, total: 2))
     }
 
+    func testNothingIsSavedUntilThePersonTurnsItOn() async throws {
+        let (wasOn, checkedAt) = (SettingsStore.offlineLyrics, SettingsStore.offlineLyricsCheckedAt)
+        defer { (SettingsStore.offlineLyrics, SettingsStore.offlineLyricsCheckedAt) = (wasOn, checkedAt) }
+        SettingsStore.offlineLyrics = false
+        SettingsStore.offlineLyricsCheckedAt = nil
+        let lyrics = FakeLyrics()
+        let saver = makeSaver(["timed"], lyrics)
+
+        saver.refreshIfDue()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(lyrics.asked, [])
+
+        saver.isOn = true
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(lyrics.asked, ["timed"])
+        XCTAssertTrue(SettingsStore.offlineLyrics)
+    }
+
     func testTidyKeepsTheMostRecentlyUsedSongs() throws {
         let files = FileManager.default
         let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

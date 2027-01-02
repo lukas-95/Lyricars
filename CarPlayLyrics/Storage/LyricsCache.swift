@@ -26,6 +26,18 @@ enum LyricsCache {
         try? data.write(to: fileURL(for: entry.trackID), options: [.atomic])
     }
 
+    static func deleteAll() {
+        tidy(directory, keeping: 0)
+    }
+
+    static func sizeInBytes() -> Int {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: [.fileSizeKey]
+        )) ?? []
+        return files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
+    }
+
     static func tidy() {
         tidy(directory, keeping: songLimit)
     }

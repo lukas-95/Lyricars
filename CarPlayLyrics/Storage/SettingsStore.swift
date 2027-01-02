@@ -4,6 +4,8 @@ enum SettingsStore {
     private static let clientIDKey = "spotifyClientID"
     private static let redirectKey = "spotifyRedirectURI"
     private static let offsetKey = "lyricOffsetMs"
+    private static let offlineKey = "offlineLyrics"
+    private static let offlineCheckKey = "offlineLyricsCheckedAt"
     private static let textSizeKey = "lyricTextPoints"
 
     static var clientID: String {
@@ -34,6 +36,18 @@ enum SettingsStore {
     static var lyricOffsetMs: Int {
         get { UserDefaults.standard.integer(forKey: offsetKey) }
         set { UserDefaults.standard.set(newValue, forKey: offsetKey) }
+    }
+
+    /// Off until the person turns it on.
+    static var offlineLyrics: Bool {
+        get { UserDefaults.standard.bool(forKey: offlineKey) }
+        set { UserDefaults.standard.set(newValue, forKey: offlineKey) }
+    }
+
+    /// When all downloaded songs were last looked up.
+    static var offlineLyricsCheckedAt: Date? {
+        get { UserDefaults.standard.object(forKey: offlineCheckKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: offlineCheckKey) }
     }
 
     /// In points, always one of `LyricTextSize.choices`.

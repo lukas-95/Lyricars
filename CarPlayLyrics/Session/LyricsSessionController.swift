@@ -157,6 +157,7 @@ final class LyricsSessionController: ObservableObject {
     func handleScene(active: Bool) {
         if active {
             guard isSignedIn else { return }
+            offlineSaver.refreshIfDue()
             if isSessionActive {
                 Task { await refreshOnce() }
             } else {
