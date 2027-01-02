@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000B1 /* DemoPlayerTests.swift */; };
 		D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000101 /* AppleMusicConnectorTests.swift */; };
+		D3A000000000000000000124 /* OfflineLyricsSaverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */; };
 		0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */; };
 		D3A0000000000000000000A2 /* DemoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000A1 /* DemoPlayer.swift */; };
 		D3A0000000000000000000F2 /* AppleMusicConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000F1 /* AppleMusicConnector.swift */; };
@@ -35,6 +36,7 @@
 		4BC3E5CEEC7917B0D93690CF /* BackgroundAudioKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67427DF8DFBC5D6CE24CD1B3 /* BackgroundAudioKeeper.swift */; };
 		5EE20788227B41823D493950 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9934DB08EBC479721D4EBD /* RootView.swift */; };
 		62D5E3C828FC9ADCE476E6F5 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */; };
+		D3A000000000000000000122 /* OfflineLyricsSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000121 /* OfflineLyricsSaver.swift */; };
 		758853328D46B319701B3845 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70325D8E8D91620E5036436B /* SettingsView.swift */; };
 		7CC0281A6D224FEF1E12FACB /* SpotifyConfig.plist in Resources */ = {isa = PBXBuildFile; fileRef = 35394F96CF181A3DE19DFE90 /* SpotifyConfig.plist */; };
 		860DC7EB3B194416505C0AF3 /* ActivityKitAvailability.swift in Sources */ = {isa = PBXBuildFile; fileRef = F24BFB648509B89B85E0E5E2 /* ActivityKitAvailability.swift */; };
@@ -91,6 +93,7 @@
 /* Begin PBXFileReference section */
 		D3A0000000000000000000B1 /* DemoPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayerTests.swift; sourceTree = "<group>"; };
 		D3A000000000000000000101 /* AppleMusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnectorTests.swift; sourceTree = "<group>"; };
+		D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineLyricsSaverTests.swift; sourceTree = "<group>"; };
 		089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicConnectorTests.swift; sourceTree = "<group>"; };
 		D3A0000000000000000000A1 /* DemoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayer.swift; sourceTree = "<group>"; };
 		D3A0000000000000000000F1 /* AppleMusicConnector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnector.swift; sourceTree = "<group>"; };
@@ -126,6 +129,7 @@
 		98EB00C4D2B07B416C4DE229 /* CarPlayLyricsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CarPlayLyricsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A522D7852363DAA937A2BF1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+		D3A000000000000000000121 /* OfflineLyricsSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineLyricsSaver.swift; sourceTree = "<group>"; };
 		A1965E6A180042FFC3702E78 /* CarPlayLyricsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayLyricsWidgetBundle.swift; sourceTree = "<group>"; };
 		A7405D7575F779025306CEDC /* LyricsCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsCache.swift; sourceTree = "<group>"; };
 		A84E47C10C52F77081AFDCF2 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
@@ -191,6 +195,7 @@
 			children = (
 				F24BFB648509B89B85E0E5E2 /* ActivityKitAvailability.swift */,
 				9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */,
+				D3A000000000000000000121 /* OfflineLyricsSaver.swift */,
 				6AE1FF862E874D2820024249 /* LyricsSessionController.swift */,
 			);
 			path = Session;
@@ -238,6 +243,7 @@
 				7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */,
 				089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */,
 				D3A000000000000000000101 /* AppleMusicConnectorTests.swift */,
+				D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */,
 				D3A0000000000000000000B1 /* DemoPlayerTests.swift */,
 				39AE123640303A1838FE3E98 /* SessionBasicsTests.swift */,
 				68F18FECD4E5E22A854B6BF5 /* LRCLIBClientTests.swift */,
@@ -446,6 +452,7 @@
 				AEB552F468E60446CAA5D9AE /* LRCLIBClient.swift in Sources */,
 				40817C882F6B20888CD3DD63 /* LRCParser.swift in Sources */,
 				62D5E3C828FC9ADCE476E6F5 /* LiveActivityController.swift in Sources */,
+				D3A000000000000000000122 /* OfflineLyricsSaver.swift in Sources */,
 				3F59D5961F9CFCFF6B799789 /* LyricModels.swift in Sources */,
 				C079ACE5534A061620DE546D /* LyricsActivityAttributes.swift in Sources */,
 				C00FB773BF6CE984E30DE499 /* LyricsCache.swift in Sources */,
@@ -490,6 +497,7 @@
 				B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */,
 				0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */,
 				D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */,
+				D3A000000000000000000124 /* OfflineLyricsSaverTests.swift in Sources */,
 				D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */,
 				580F135EFA83FBFBD08AD1BB /* SessionBasicsTests.swift in Sources */,
 				D78E9B910C4268D28C82FDC6 /* LRCLIBClientTests.swift in Sources */,

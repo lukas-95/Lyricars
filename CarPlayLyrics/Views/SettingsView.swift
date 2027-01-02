@@ -40,6 +40,10 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                if session.isSignedIn, session.offlineSaver.isAvailable {
+                    OfflineLyricsSection(saver: session.offlineSaver)
+                }
+
                 Section("Lyric timing") {
                     Stepper(value: $session.lyricOffsetMs, in: -2000...2000, step: 100) {
                         Text("Offset \(session.lyricOffsetMs) ms")
@@ -81,6 +85,42 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+private struct OfflineLyricsSection: View {
+    @ObservedObject var saver: OfflineLyricsSaver
+
+    var body: some View {
+        Section("Offline lyrics") {
+            switch saver.state {
+            case .saving(let done, let total):
+                ProgressView(value: Double(done), total: Double(max(total, 1))) {
+                    Text(total == 0 ? "Reading your songs…" : "Saving \(done) of \(total)")
+                }
+                Button("Stop", role: .cancel) { saver.cancel() }
+            case .idle, .finished, .failed:
+                Button("Save lyrics of downloaded songs") { saver.start() }
+            }
+            Text(note)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var note: String {
+        switch saver.state {
+        case .idle:
+            return "For trips without internet. First download the songs in the Music app, then tap here while you are online. Songs you play are also saved."
+        case .saving:
+            return "Keep Lyricars open until it finishes."
+        case .finished(_, total: 0):
+            return "No downloaded songs found. Download them in the Music app first."
+        case .finished(let timed, let total):
+            return "\(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service."
+        case .failed(let message):
+            return message
+        }
     }
 }
 

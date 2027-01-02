@@ -30,6 +30,8 @@ final class LyricsSessionController: ObservableObject {
         didSet { SettingsStore.textSize = textSize }
     }
 
+    let offlineSaver: OfflineLyricsSaver
+
     private let connector: MusicConnector
     private let lyricsClient: LyricsProviding
     private let audioKeeper = BackgroundAudioKeeper()
@@ -48,6 +50,7 @@ final class LyricsSessionController: ObservableObject {
     init(connector: MusicConnector, lyricsClient: LyricsProviding) {
         self.connector = connector
         self.lyricsClient = lyricsClient
+        offlineSaver = OfflineLyricsSaver(connector: connector, lyrics: lyricsClient)
         isSignedIn = connector.isSignedIn
         statusMessage = isSignedIn ? readyMessage : signedOutMessage
         liveActivity.endLeftovers()

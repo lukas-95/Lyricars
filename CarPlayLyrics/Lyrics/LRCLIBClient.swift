@@ -22,6 +22,10 @@ extension LRCLIBError: ServiceError {
 }
 
 final class LRCLIBClient: LyricsProviding {
+    func hasSavedLyrics(for track: NowPlayingTrack) -> Bool {
+        LyricsCache.load(trackID: track.id).map { $0.availability != .missing } ?? false
+    }
+
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics {
         // A song without lyrics is looked up again each time it plays, because someone may have added them.
         if let cached = LyricsCache.load(trackID: track.id), cached.availability != .missing {
