@@ -113,11 +113,11 @@ final class SessionBasicsTests: XCTestCase {
         makeController().textSize = 11
         XCTAssertEqual(makeController().textSize, 11)
 
-        makeController().textSize = 27
-        XCTAssertEqual(makeController().textSize, 27)
+        makeController().textSize = 20
+        XCTAssertEqual(makeController().textSize, 20)
 
         SettingsStore.textSize = 200
-        XCTAssertEqual(makeController().textSize, 34)
+        XCTAssertEqual(makeController().textSize, 26)
     }
 
     func testSignOutClearsTheSongAndTheTokens() async {

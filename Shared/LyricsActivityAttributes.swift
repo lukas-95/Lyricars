@@ -3,11 +3,12 @@ import Foundation
 
 /// The font size of the lyrics on the CarPlay Dashboard, in points. Smaller text leaves room for more lines.
 enum LyricTextSize {
-    static let range = 11...34
+    /// The top is 26 because CarPlay had to draw 34 point text at about 26 to fit a short line.
+    static let range = 11...26
     static let standard = 14
 
     /// How many lyric lines to send after the current one. CarPlay shows those that fit.
-    /// The card leaves 88 points of height for text, and a row takes about 1.2 times the font size.
+    /// The biggest card leaves 88 points of height for text, and a row takes about 1.2 times the font size.
     static func upcomingLineCount(points: Int) -> Int {
         max(0, 880 / (points * 12) - 1)
     }
