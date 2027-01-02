@@ -25,7 +25,12 @@ final class LyricsSessionController: ObservableObject {
     @Published private(set) var isLocationRefused = false
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
+    /// Used for every song without its own timing.
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
+    @Published private var songOffsetsMs = SettingsStore.songOffsetsMs {
+        didSet { SettingsStore.songOffsetsMs = songOffsetsMs }
+    }
+    @Published private var timingMayBeOff = false
     @Published var textSize: Int = SettingsStore.textSize {
         didSet { SettingsStore.textSize = textSize }
     }
@@ -58,6 +63,21 @@ final class LyricsSessionController: ObservableObject {
             Task { @MainActor in self?.isLocationRefused = refused }
         }
     }
+
+    /// The timing set for the current song only, which replaces the default.
+    var songOffsetMs: Int? {
+        get { track.flatMap { songOffsetsMs[$0.id] } }
+        set {
+            guard let track else { return }
+            songOffsetsMs[track.id] = newValue
+            updatePosition(at: Date())
+        }
+    }
+
+    var currentOffsetMs: Int { songOffsetMs ?? lyricOffsetMs }
+
+    /// The app cannot hear the singing. It only knows that the lyrics came from a slightly different entry.
+    var showsTimingWarning: Bool { timingMayBeOff && songOffsetMs == nil }
 
     /// The connected player's name, for on-screen text.
     var playerName: String { connector.name }
@@ -257,7 +277,7 @@ final class LyricsSessionController: ObservableObject {
             durationMs: playing.durationMs,
             isPlaying: playing.isPlaying,
             capturedAt: Date(),
-            lyricOffsetMs: lyricOffsetMs
+            lyricOffsetMs: currentOffsetMs
         )
 
         if previousID != playing.id {
@@ -291,6 +311,7 @@ final class LyricsSessionController: ObservableObject {
         syncedLines = []
         plainLines = []
         availability = .missing
+        timingMayBeOff = false
         lookup = .loading
         loadedTrackID = nil
         lyricsErrorMessage = nil
@@ -308,6 +329,7 @@ final class LyricsSessionController: ObservableObject {
             availability = fetched.availability
             syncedLines = fetched.syncedLines
             plainLines = fetched.plainLines
+            timingMayBeOff = fetched.timingMayBeOff
             loadedTrackID = track.id
             lookup = .loaded
             lyricsErrorMessage = nil
@@ -334,7 +356,7 @@ final class LyricsSessionController: ObservableObject {
             return
         }
         var liveClock = clock
-        liveClock.lyricOffsetMs = lyricOffsetMs
+        liveClock.lyricOffsetMs = currentOffsetMs
         let progress = liveClock.estimatedProgressMs(at: date)
 
         switch availability {

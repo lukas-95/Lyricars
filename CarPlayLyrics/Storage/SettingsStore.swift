@@ -4,6 +4,7 @@ enum SettingsStore {
     private static let clientIDKey = "spotifyClientID"
     private static let redirectKey = "spotifyRedirectURI"
     private static let offsetKey = "lyricOffsetMs"
+    private static let songOffsetsKey = "songLyricOffsetsMs"
     private static let offlineKey = "offlineLyrics"
     private static let offlineCheckKey = "offlineLyricsCheckedAt"
     private static let textSizeKey = "lyricTextPoints"
@@ -36,6 +37,12 @@ enum SettingsStore {
     static var lyricOffsetMs: Int {
         get { UserDefaults.standard.integer(forKey: offsetKey) }
         set { UserDefaults.standard.set(newValue, forKey: offsetKey) }
+    }
+
+    /// Timing set for single songs, by track ID. Kept apart from the saved lyrics, so deleting those does not lose it.
+    static var songOffsetsMs: [String: Int] {
+        get { UserDefaults.standard.dictionary(forKey: songOffsetsKey) as? [String: Int] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: songOffsetsKey) }
     }
 
     /// Off until the person turns it on.

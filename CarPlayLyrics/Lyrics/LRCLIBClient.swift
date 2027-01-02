@@ -54,24 +54,24 @@ final class LRCLIBClient: LyricsProviding {
         }
 
         if let record = try await getExact(track) {
-            return store(record, trackID: track.id)
+            return store(record, for: track)
         }
 
         if let record = try await searchBest(track) {
-            return store(record, trackID: track.id)
+            return store(record, for: track)
         }
 
         if let record = try await searchWithoutGuests(track) {
-            return store(record, trackID: track.id)
+            return store(record, for: track)
         }
 
         if let record = try await searchByTitle(track) {
-            return store(record, trackID: track.id)
+            return store(record, for: track)
         }
 
         do {
             if let record = try await fallback?.record(for: track) {
-                return store(record, trackID: track.id)
+                return store(record, for: track)
             }
         } catch {
             try Task.checkCancellation()
@@ -182,7 +182,7 @@ final class LRCLIBClient: LyricsProviding {
         return value
     }
 
-    private func store(_ record: LRCLIBRecord, trackID: String) -> FetchedLyrics {
+    private func store(_ record: LRCLIBRecord, for track: NowPlayingTrack) -> FetchedLyrics {
         let synced = record.syncedLyrics?.trimmingCharacters(in: .whitespacesAndNewlines)
         let plain = record.plainLyrics?.trimmingCharacters(in: .whitespacesAndNewlines)
         let availability: LyricsAvailability
@@ -197,11 +197,12 @@ final class LRCLIBClient: LyricsProviding {
         }
 
         let cached = CachedLyrics(
-            trackID: trackID,
+            trackID: track.id,
             availability: availability,
             syncedLRC: availability == .synced ? synced : nil,
             plainLyrics: plain,
-            savedAt: Date()
+            savedAt: Date(),
+            timingMayBeOff: availability == .synced && record.mayBeAnotherRecording(of: track)
         )
         LyricsCache.save(cached)
         return materialize(cached)
@@ -213,7 +214,8 @@ final class LRCLIBClient: LyricsProviding {
         return FetchedLyrics(
             availability: cached.availability,
             syncedLines: syncedLines,
-            plainLines: plainLines
+            plainLines: plainLines,
+            timingMayBeOff: cached.timingMayBeOff ?? false
         )
     }
 
@@ -302,6 +304,16 @@ struct LRCLIBRecord: Decodable {
     var instrumental: Bool?
     var plainLyrics: String?
     var syncedLyrics: String?
+
+    /// Other version words in the title, such as "(Ao Vivo)", or a length more than 1 second apart.
+    func mayBeAnotherRecording(of track: NowPlayingTrack) -> Bool {
+        if let trackName,
+           SongName.key(SongName.withoutGuests(trackName)) != SongName.key(SongName.withoutGuests(track.name)) {
+            return true
+        }
+        guard let duration else { return false }
+        return abs(duration - Double(track.durationMs) / 1000) > 1
+    }
 
     /// The same title without brackets, one artist in common and almost the same length.
     func isSameSong(as track: NowPlayingTrack) -> Bool {

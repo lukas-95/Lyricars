@@ -6,6 +6,10 @@ struct NowPlayingView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if session.availability == .synced {
+                SongTimingBar()
+                    .id(session.track?.id)
+            }
             Divider().overlay(Color.white.opacity(0.12))
             lyrics
             controls
@@ -167,5 +171,69 @@ struct NowPlayingView: View {
         case .loaded: return "LRCLIB does not have lyrics for this song yet."
         case .failed: return "The app will keep trying while this song plays."
         }
+    }
+}
+
+/// A small flag that opens the timing of the current song.
+private struct SongTimingBar: View {
+    @EnvironmentObject private var session: LyricsSessionController
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
+            } label: {
+                Label(title, systemImage: isMarked ? "flag.fill" : "flag")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(isMarked ? Color.orange : Color.white.opacity(0.55))
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+
+            if isOpen {
+                HStack(spacing: 12) {
+                    step("Earlier", by: -100)
+                    Text("\(session.currentOffsetMs) ms")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                    step("Later", by: 100)
+                }
+                Text("Lyrics late? Tap Earlier. This changes only this song.")
+                    .font(.caption)
+                    .foregroundStyle(Color.white.opacity(0.55))
+                if session.songOffsetMs != nil {
+                    Button("Use the default (\(session.lyricOffsetMs) ms)") {
+                        session.songOffsetMs = nil
+                    }
+                    .font(.caption.weight(.semibold))
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+    }
+
+    private var isMarked: Bool { session.songOffsetMs != nil || session.showsTimingWarning }
+
+    private var title: String {
+        if let offset = session.songOffsetMs { return "This song: \(offset) ms" }
+        return session.showsTimingWarning ? "Timing may be off" : "Adjust timing"
+    }
+
+    private func step(_ title: String, by change: Int) -> some View {
+        Button {
+            session.songOffsetMs = min(max(session.currentOffsetMs + change, -5_000), 5_000)
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonRepeatBehavior(.enabled)
     }
 }

@@ -106,7 +106,7 @@ With Spotify, first open **Settings**, paste the Client ID, leave the redirect U
 
 To change how big the lyrics are on CarPlay, open **Settings** in the app and tap or drag to a font size from 10 to 26 points. Smaller text shows more lines of the song at once.
 
-If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
+If the lyrics of one song are early or late, tap the small flag above them while the song plays, then tap **Earlier** or **Later**. The app remembers this for that song. An orange flag with "Timing may be off" means the lyrics came from an entry with another version name or length. If most songs are off, change the default in Settings. A song with its own timing ignores the default.
 
 ## 5. Show the lyrics on CarPlay
 

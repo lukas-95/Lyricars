@@ -8,6 +8,8 @@ struct CachedLyrics: Codable {
     var savedAt: Date
     /// Which search found nothing, for songs without lyrics.
     var searchVersion: Int?
+    /// Missing in songs saved by older versions.
+    var timingMayBeOff: Bool?
 }
 
 /// Lyrics saved on the iPhone, so songs play with lyrics without internet.

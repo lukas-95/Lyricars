@@ -108,6 +108,7 @@ final class LRCLIBClientTests: XCTestCase {
         ))
 
         XCTAssertEqual(lyrics.syncedLines.map(\.text), ["Right song"])
+        XCTAssertFalse(lyrics.timingMayBeOff)
     }
 
     func testLastSearchAcceptsOtherBracketsAndOneSharedArtist() async throws {
@@ -132,6 +133,7 @@ final class LRCLIBClientTests: XCTestCase {
         ))
 
         XCTAssertEqual(lyrics.syncedLines.map(\.text), ["Right song"])
+        XCTAssertTrue(lyrics.timingMayBeOff)
     }
 
     func testMissesOfAnOlderSearchCountAsNew() {

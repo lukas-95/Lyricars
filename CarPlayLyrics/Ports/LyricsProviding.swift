@@ -4,6 +4,8 @@ struct FetchedLyrics {
     var availability: LyricsAvailability
     var syncedLines: [LyricLine]
     var plainLines: [String]
+    /// The lyrics may belong to another recording, so their timing may not fit.
+    var timingMayBeOff = false
 }
 
 /// Everything the app needs from a lyrics service.

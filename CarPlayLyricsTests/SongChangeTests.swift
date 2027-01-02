@@ -8,6 +8,7 @@ final class SongChangeTests: XCTestCase {
     private var session: LyricsSessionController!
 
     override func setUp() async throws {
+        SettingsStore.songOffsetsMs = [:]
         player = FakePlayer()
         lyrics = FakeLyrics()
         session = LyricsSessionController(connector: player, lyricsClient: lyrics)
@@ -129,6 +130,46 @@ final class SongChangeTests: XCTestCase {
 
         XCTAssertEqual(session.syncedLines.map(\.text), ["Old line"])
         XCTAssertEqual(lyrics.requestedIDs, ["first"])
+    }
+
+    func testSongTimingReplacesTheDefaultOnlyForThatSong() async {
+        lyrics.handler = { _ in
+            FetchedLyrics(
+                availability: .synced,
+                syncedLines: [LyricLine(timeMs: 0, text: "One"), LyricLine(timeMs: 12_000, text: "Two")],
+                plainLines: [],
+                timingMayBeOff: true
+            )
+        }
+        session.lyricOffsetMs = 200
+        // Songs play from 10 seconds, so line two shows only when the lyrics come earlier.
+        player.result = .success(Self.track("first"))
+        await session.refreshOnce()
+        XCTAssertEqual(session.currentOffsetMs, 200)
+        XCTAssertTrue(session.showsTimingWarning)
+        XCTAssertEqual(session.position.currentLine, "One")
+
+        session.songOffsetMs = -4_000
+        XCTAssertEqual(session.position.currentLine, "Two")
+        XCTAssertFalse(session.showsTimingWarning)
+
+        player.result = .success(Self.track("second"))
+        await session.refreshOnce()
+        XCTAssertEqual(session.currentOffsetMs, 200)
+        XCTAssertEqual(session.position.currentLine, "One")
+
+        // The song keeps its timing when the app opens again.
+        session = LyricsSessionController(connector: player, lyricsClient: lyrics)
+        player.result = .success(Self.track("first"))
+        await session.refreshOnce()
+        XCTAssertEqual(session.songOffsetMs, -4_000)
+
+        // Zero is a choice too. Only nil goes back to the default.
+        session.lyricOffsetMs = 200
+        session.songOffsetMs = 0
+        XCTAssertEqual(session.currentOffsetMs, 0)
+        session.songOffsetMs = nil
+        XCTAssertEqual(session.currentOffsetMs, 200)
     }
 
     private func playFirstSong() async {
