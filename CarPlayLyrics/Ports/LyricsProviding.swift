@@ -9,10 +9,11 @@ struct FetchedLyrics {
 /// Everything the app needs from a lyrics service.
 protocol LyricsProviding {
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics
-    /// Whether the song's lyrics are on the iPhone already, so no network is needed.
-    func hasSavedLyrics(for track: NowPlayingTrack) -> Bool
+    /// What the iPhone already knows about the song's lyrics, without the network.
+    /// `nil` means the song is new and worth looking up.
+    func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability?
 }
 
 extension LyricsProviding {
-    func hasSavedLyrics(for track: NowPlayingTrack) -> Bool { false }
+    func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability? { nil }
 }

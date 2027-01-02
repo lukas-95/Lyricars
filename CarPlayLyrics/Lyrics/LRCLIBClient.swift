@@ -22,8 +22,13 @@ extension LRCLIBError: ServiceError {
 }
 
 final class LRCLIBClient: LyricsProviding {
-    func hasSavedLyrics(for track: NowPlayingTrack) -> Bool {
-        LyricsCache.load(trackID: track.id).map { $0.availability != .missing } ?? false
+    /// A song without lyrics counts as new again after a week, because someone may have added them.
+    private static let missLifetime: TimeInterval = 7 * 86_400
+
+    func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability? {
+        guard let cached = LyricsCache.load(trackID: track.id) else { return nil }
+        if cached.availability == .missing, Date().timeIntervalSince(cached.savedAt) > Self.missLifetime { return nil }
+        return cached.availability
     }
 
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics {
@@ -44,6 +49,14 @@ final class LRCLIBClient: LyricsProviding {
             return store(record, trackID: track.id)
         }
 
+        // Only `savedAvailability` uses this, so that checking for new songs skips this one.
+        LyricsCache.save(CachedLyrics(
+            trackID: track.id,
+            availability: .missing,
+            syncedLRC: nil,
+            plainLyrics: nil,
+            savedAt: Date()
+        ))
         return FetchedLyrics(availability: .missing, syncedLines: [], plainLines: [])
     }
 

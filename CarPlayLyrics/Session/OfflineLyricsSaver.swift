@@ -8,7 +8,8 @@ final class OfflineLyricsSaver: ObservableObject {
     enum State: Equatable {
         case idle
         case saving(done: Int, total: Int)
-        case finished(timed: Int, total: Int)
+        /// `added` songs got lyrics this time. `timed` of all `total` downloaded songs have timed lyrics.
+        case finished(added: Int, timed: Int, total: Int)
         case failed(String)
     }
 
@@ -64,7 +65,7 @@ final class OfflineLyricsSaver: ObservableObject {
         task?.cancel()
     }
 
-    /// Songs saved earlier are skipped quickly, so stopping and starting again continues where it was.
+    /// Looks up only the songs that are not saved yet, so stopping and starting again continues where it was.
     func saveAll() async {
         if Task.isCancelled { return }
         state = .saving(done: 0, total: 0)
@@ -73,14 +74,27 @@ final class OfflineLyricsSaver: ObservableObject {
         defer { UIApplication.shared.isIdleTimerDisabled = false }
 
         let songs = await connector.downloadedSongs()
+        var newSongs: [NowPlayingTrack] = []
         var timed = 0
-        var failuresInARow = 0
         for (index, song) in songs.enumerated() {
+            switch lyrics.savedAvailability(for: song) {
+            case nil: newSongs.append(song)
+            case .synced: timed += 1
+            default: break
+            }
+            // Keeps the screen responsive with a big library.
+            if index % 50 == 0 { await Task.yield() }
+        }
+
+        var added = 0
+        var failuresInARow = 0
+        for (index, song) in newSongs.enumerated() {
             if Task.isCancelled { break }
-            state = .saving(done: index, total: songs.count)
-            let wasSaved = lyrics.hasSavedLyrics(for: song)
+            state = .saving(done: index, total: newSongs.count)
             do {
-                if try await fetch(song).availability == .synced { timed += 1 }
+                let found = try await fetch(song).availability
+                if found == .synced { timed += 1 }
+                if found != .missing { added += 1 }
                 failuresInARow = 0
             } catch {
                 if Task.isCancelled { break }
@@ -90,12 +104,12 @@ final class OfflineLyricsSaver: ObservableObject {
                     return
                 }
             }
-            if !wasSaved { try? await Task.sleep(for: breakBetweenSongs) }
+            try? await Task.sleep(for: breakBetweenSongs)
         }
         if Task.isCancelled {
             state = .idle
         } else {
-            state = .finished(timed: timed, total: songs.count)
+            state = .finished(added: added, timed: timed, total: songs.count)
             SettingsStore.offlineLyricsCheckedAt = Date()
         }
     }

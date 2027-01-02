@@ -126,11 +126,13 @@ final class LRCLIBClientTests: XCTestCase {
         }
         let first = try await client.lyrics(for: track)
         XCTAssertEqual(first.availability, .missing)
+        XCTAssertEqual(client.savedAvailability(for: track), .missing)
 
         // Older versions of the app saved the miss for good.
         LyricsCache.save(CachedLyrics(
-            trackID: track.id, availability: .missing, syncedLRC: nil, plainLyrics: nil, savedAt: Date()
+            trackID: track.id, availability: .missing, syncedLRC: nil, plainLyrics: nil, savedAt: .distantPast
         ))
+        XCTAssertNil(client.savedAvailability(for: track), "An old miss counts as new")
         StubURLProtocol.install { _ in .init(200, #"{"duration":180,"syncedLyrics":"[00:01.00] Added later"}"#) }
         let second = try await client.lyrics(for: track)
         XCTAssertEqual(second.syncedLines.map(\.text), ["Added later"])

@@ -99,11 +99,11 @@ private struct OfflineLyricsSection: View {
             switch saver.state {
             case .saving(let done, let total):
                 ProgressView(value: Double(done), total: Double(max(total, 1))) {
-                    Text(total == 0 ? "Reading your songs…" : "Saving \(done) of \(total)")
+                    Text(total == 0 ? "Looking for new songs…" : "New songs: \(done) of \(total)")
                 }
             case .idle, .finished, .failed:
                 if saver.isOn {
-                    Button("Check again now") { saver.start() }
+                    Button("Check for new songs") { saver.start() }
                 }
             }
             if savedBytes > 0 {
@@ -136,10 +136,11 @@ private struct OfflineLyricsSection: View {
             return "For trips without internet. Download the songs in the Music app first, then turn this on while you are online. The lyrics of songs you play are always saved."
         case .saving:
             return "Keep Lyricars open until it finishes."
-        case .finished(_, total: 0):
+        case .finished(_, _, total: 0):
             return "No downloaded songs found. Download them in the Music app first."
-        case .finished(let timed, let total):
-            return "\(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service, or could not be loaded."
+        case .finished(let added, let timed, let total):
+            let news = added == 0 ? "No new lyrics to save." : "Saved lyrics of \(added) new \(added == 1 ? "song" : "songs")."
+            return "\(news) \(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service, or could not be loaded."
         case .failed(let message):
             return message
         }

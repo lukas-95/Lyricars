@@ -14,7 +14,17 @@ final class OfflineLyricsSaverTests: XCTestCase {
         await saver.saveAll()
 
         XCTAssertEqual(lyrics.asked, ["timed", "none", "timed"])
-        XCTAssertEqual(saver.state, .finished(timed: 2, total: 3))
+        XCTAssertEqual(saver.state, .finished(added: 2, timed: 2, total: 3))
+    }
+
+    func testCheckingAgainAsksOnlyForNewSongs() async {
+        let lyrics = FakeLyrics(saved: ["old": .synced, "without lyrics": .missing])
+        let saver = makeSaver(["old", "without lyrics", "timed"], lyrics)
+
+        await saver.saveAll()
+
+        XCTAssertEqual(lyrics.asked, ["timed"])
+        XCTAssertEqual(saver.state, .finished(added: 1, timed: 2, total: 3))
     }
 
     func testStopsWhenThereIsNoInternet() async {
@@ -32,7 +42,7 @@ final class OfflineLyricsSaverTests: XCTestCase {
 
         await saver.saveAll()
 
-        XCTAssertEqual(saver.state, .finished(timed: 1, total: 2))
+        XCTAssertEqual(saver.state, .finished(added: 1, timed: 1, total: 2))
     }
 
     func testNothingIsSavedUntilThePersonTurnsItOn() async throws {
@@ -90,6 +100,15 @@ private struct PlayerWithDownloads: MusicConnector {
 
 private final class FakeLyrics: LyricsProviding {
     private(set) var asked: [String] = []
+    private let saved: [String: LyricsAvailability]
+
+    init(saved: [String: LyricsAvailability] = [:]) {
+        self.saved = saved
+    }
+
+    func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability? {
+        saved[track.name]
+    }
 
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics {
         asked.append(track.name)
