@@ -96,15 +96,19 @@ private struct OfflineLyricsSection: View {
     var body: some View {
         Section("Offline lyrics") {
             Toggle("Save lyrics of downloaded songs", isOn: $saver.isOn)
-            switch saver.state {
-            case .saving(let done, let total):
-                ProgressView(value: Double(done), total: Double(max(total, 1))) {
-                    Text(total == 0 ? "Looking for new songs…" : "New songs: \(done) of \(total)")
+            // These rows stay in place during a check, so the screen does not jump.
+            if saver.isOn {
+                Button {
+                    saver.start()
+                } label: {
+                    HStack {
+                        Text("Check for new songs")
+                        Spacer()
+                        ProgressView().opacity(isSaving ? 1 : 0)
+                    }
                 }
-            case .idle, .finished, .failed:
-                if saver.isOn {
-                    Button("Check for new songs") { saver.start() }
-                }
+                .disabled(isSaving)
+                Label(result, systemImage: resultIcon)
             }
             if savedBytes > 0 {
                 Button("Delete saved lyrics (\(Int64(savedBytes).formatted(.byteCount(style: .file))))", role: .destructive) {
@@ -130,21 +134,35 @@ private struct OfflineLyricsSection: View {
         return false
     }
 
-    private var note: String {
+    private var result: String {
         switch saver.state {
         case .idle:
-            return "For trips without internet. Download the songs in the Music app first, then turn this on while you are online. The lyrics of songs you play are always saved."
-        case .saving:
-            return "Keep Lyricars open until it finishes."
+            return "Not checked since the app opened"
+        case .saving(_, total: 0):
+            return "Looking for new songs…"
+        case .saving(let done, let total):
+            return "Saving new songs: \(done) of \(total)"
         case .finished(_, _, total: 0):
-            return "No downloaded songs found. Download them in the Music app first."
+            return "No downloaded songs found in the Music app"
+        case .finished(added: 0, let timed, let total):
+            return "No new lyrics. \(timed) of \(total) songs have timed lyrics."
         case .finished(let added, let timed, let total):
-            let news = added == 0 ? "No new lyrics to save." : "Saved lyrics of \(added) new \(added == 1 ? "song" : "songs")."
-            return "\(news) \(timed) of \(total) downloaded songs have timed lyrics on this iPhone. The others have none in the lyrics service, or could not be loaded."
+            return "\(added) new saved. \(timed) of \(total) songs have timed lyrics."
         case .failed(let message):
             return message
         }
     }
+
+    private var resultIcon: String {
+        switch saver.state {
+        case .idle: return "clock"
+        case .saving: return "arrow.down.circle"
+        case .finished: return "checkmark.circle.fill"
+        case .failed: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    private let note = "For trips without internet. Download the songs in the Music app first, and keep Lyricars open until the check ends. The lyrics of songs you play are always saved."
 }
 
 /// A bar with one dot per font size. Tap a dot or its number to jump to it, or drag along the bar.

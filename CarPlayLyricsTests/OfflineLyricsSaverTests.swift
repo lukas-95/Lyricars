@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class OfflineLyricsSaverTests: XCTestCase {
     private func makeSaver(_ names: [String], _ lyrics: FakeLyrics) -> OfflineLyricsSaver {
-        OfflineLyricsSaver(connector: PlayerWithDownloads(names: names), lyrics: lyrics, breakBetweenSongs: .zero)
+        OfflineLyricsSaver(connector: PlayerWithDownloads(names: names), lyrics: lyrics, breakBetweenSongs: .zero, shortestCheck: .zero)
     }
 
     func testSavesEveryDownloadedSongAndCountsTimedLyrics() async {
@@ -25,6 +25,16 @@ final class OfflineLyricsSaverTests: XCTestCase {
 
         XCTAssertEqual(lyrics.asked, ["timed"])
         XCTAssertEqual(saver.state, .finished(added: 1, timed: 2, total: 3))
+    }
+
+    func testCheckWithNothingNewSaysSo() async {
+        let lyrics = FakeLyrics(saved: ["old": .synced])
+        let saver = makeSaver(["old"], lyrics)
+
+        await saver.saveAll()
+
+        XCTAssertEqual(lyrics.asked, [])
+        XCTAssertEqual(saver.state, .finished(added: 0, timed: 1, total: 1))
     }
 
     func testStopsWhenThereIsNoInternet() async {

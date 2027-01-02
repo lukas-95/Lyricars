@@ -26,12 +26,20 @@ final class OfflineLyricsSaver: ObservableObject {
     private let lyrics: LyricsProviding
     /// LRCLIB is free and run by volunteers, so ask for one song at a time with a short break.
     private let breakBetweenSongs: Duration
+    /// A check with nothing new ends in an instant. Showing it for a moment tells the person that it ran.
+    private let shortestCheck: Duration
     private var task: Task<Void, Never>?
 
-    init(connector: MusicConnector, lyrics: LyricsProviding, breakBetweenSongs: Duration = .milliseconds(300)) {
+    init(
+        connector: MusicConnector,
+        lyrics: LyricsProviding,
+        breakBetweenSongs: Duration = .milliseconds(300),
+        shortestCheck: Duration = .seconds(1)
+    ) {
         self.connector = connector
         self.lyrics = lyrics
         self.breakBetweenSongs = breakBetweenSongs
+        self.shortestCheck = shortestCheck
     }
 
     var isAvailable: Bool { connector.canListDownloads }
@@ -68,6 +76,7 @@ final class OfflineLyricsSaver: ObservableObject {
     /// Looks up only the songs that are not saved yet, so stopping and starting again continues where it was.
     func saveAll() async {
         if Task.isCancelled { return }
+        let started = ContinuousClock.now
         state = .saving(done: 0, total: 0)
         // iOS would pause the download when the screen locks.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -106,11 +115,12 @@ final class OfflineLyricsSaver: ObservableObject {
             }
             try? await Task.sleep(for: breakBetweenSongs)
         }
+        try? await Task.sleep(until: started + shortestCheck)
         if Task.isCancelled {
             state = .idle
         } else {
-            state = .finished(added: added, timed: timed, total: songs.count)
             SettingsStore.offlineLyricsCheckedAt = Date()
+            state = .finished(added: added, timed: timed, total: songs.count)
         }
     }
 
