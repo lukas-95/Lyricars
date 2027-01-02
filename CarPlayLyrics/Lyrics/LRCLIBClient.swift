@@ -23,7 +23,8 @@ extension LRCLIBError: ServiceError {
 
 final class LRCLIBClient: LyricsProviding {
     func lyrics(for track: NowPlayingTrack) async throws -> FetchedLyrics {
-        if let cached = LyricsCache.load(trackID: track.id) {
+        // A song without lyrics is looked up again each time it plays, because someone may have added them.
+        if let cached = LyricsCache.load(trackID: track.id), cached.availability != .missing {
             return materialize(cached)
         }
 
@@ -35,14 +36,10 @@ final class LRCLIBClient: LyricsProviding {
             return store(record, trackID: track.id)
         }
 
-        let missing = CachedLyrics(
-            trackID: track.id,
-            availability: .missing,
-            syncedLRC: nil,
-            plainLyrics: nil,
-            savedAt: Date()
-        )
-        LyricsCache.save(missing)
+        if let record = try await searchWithoutGuests(track) {
+            return store(record, trackID: track.id)
+        }
+
         return FetchedLyrics(availability: .missing, syncedLines: [], plainLines: [])
     }
 
@@ -71,17 +68,39 @@ final class LRCLIBClient: LyricsProviding {
     }
 
     private func searchBest(_ track: NowPlayingTrack) async throws -> LRCLIBRecord? {
+        best(try await search(name: track.name, artist: track.artist), for: track)
+    }
+
+    /// Music apps list every guest in the title and artist, and LRCLIB often lists only the main one.
+    /// This looser search accepts only the same title by the same main artist.
+    private func searchWithoutGuests(_ track: NowPlayingTrack) async throws -> LRCLIBRecord? {
+        let name = SongName.withoutGuests(track.name)
+        let artist = SongName.mainArtist(track.artist)
+        guard name != track.name || artist != track.artist else { return nil }
+
+        let matches = try await search(name: name, artist: artist).filter { record in
+            guard let recordName = record.trackName, let recordArtist = record.artistName else { return false }
+            return SongName.folded(SongName.withoutGuests(recordName)) == SongName.folded(name)
+                && SongName.folded(recordArtist).contains(SongName.folded(artist))
+        }
+        return best(matches, for: track)
+    }
+
+    private func search(name: String, artist: String) async throws -> [LRCLIBRecord] {
         var components = URLComponents(url: AppConfig.lrclibSearchURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
-            URLQueryItem(name: "track_name", value: track.name),
-            URLQueryItem(name: "artist_name", value: track.artist)
+            URLQueryItem(name: "track_name", value: name),
+            URLQueryItem(name: "artist_name", value: artist)
         ]
-        guard let url = components.url else { return nil }
+        guard let url = components.url else { return [] }
         let (data, http) = try await send(url)
         guard (200..<300).contains(http.statusCode) else {
             throw LRCLIBError.http(http.statusCode)
         }
-        let records = try JSONDecoder().decode([LRCLIBRecord].self, from: data)
+        return try JSONDecoder().decode([LRCLIBRecord].self, from: data)
+    }
+
+    private func best(_ records: [LRCLIBRecord], for track: NowPlayingTrack) -> LRCLIBRecord? {
         let durationSeconds = Double(track.durationMs) / 1000.0
         let ranked = records.sorted { lhs, rhs in
             score(lhs, durationSeconds: durationSeconds) > score(rhs, durationSeconds: durationSeconds)
@@ -155,6 +174,42 @@ final class LRCLIBClient: LyricsProviding {
             throw LRCLIBError.rateLimited(max(retry, 1))
         }
         return (data, http)
+    }
+}
+
+enum SongName {
+    /// "Song (feat. Guest)" becomes "Song". Version words such as Remix or Ao Vivo stay.
+    static func withoutGuests(_ title: String) -> String {
+        let guests = #"(?:feat\.?|ft\.?|featuring|part\.)\s"#
+        let cleaned = title
+            .replacingOccurrences(
+                of: #"\s*[(\[]"# + guests + #"[^)\]]*[)\]]"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
+            .replacingOccurrences(
+                of: #"\s+(?:feat\.|ft\.|featuring\s|part\.\s).*$"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
+            .trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? title : cleaned
+    }
+
+    /// "One, Two & Three" becomes "One".
+    static func mainArtist(_ artist: String) -> String {
+        let first = artist.replacingOccurrences(
+            of: #"(?:,|\s&\s|\s(?:feat|ft)\.?\s).*$"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive]
+        ).trimmingCharacters(in: .whitespaces)
+        return first.isEmpty ? artist : first
+    }
+
+    /// For comparing names without caring about capitals, accents or outer spaces.
+    static func folded(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .trimmingCharacters(in: .whitespaces)
     }
 }
 
