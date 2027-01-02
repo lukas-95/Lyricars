@@ -4,17 +4,6 @@ struct SettingsView: View {
     @EnvironmentObject private var session: LyricsSessionController
     @Environment(\.dismiss) private var dismiss
 
-    private var textSizeValue: Binding<Double> {
-        Binding(
-            get: { Double(session.textSize) },
-            set: { session.textSize = Int($0.rounded()) }
-        )
-    }
-
-    private var textSizeRange: ClosedRange<Double> {
-        Double(LyricTextSize.range.lowerBound)...Double(LyricTextSize.range.upperBound)
-    }
-
     var body: some View {
         NavigationStack {
             Form {
@@ -45,14 +34,7 @@ struct SettingsView: View {
                 Section("CarPlay text size") {
                     LabeledContent("Font size", value: "\(session.textSize) pt")
                         .monospacedDigit()
-                    Slider(value: textSizeValue, in: textSizeRange, step: 1) {
-                        Text("Font size")
-                    } minimumValueLabel: {
-                        Text("\(LyricTextSize.range.lowerBound)")
-                    } maximumValueLabel: {
-                        Text("\(LyricTextSize.range.upperBound)")
-                    }
-                    .accessibilityValue("\(session.textSize) points")
+                    FontSizeBar(points: $session.textSize)
                     Text("The font is San Francisco, Apple's system font. Smaller text shows more lines of the song at once. A line too long for the card is shown smaller than the size you pick.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -99,5 +81,59 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+/// A bar with one dot per font size. Tap a dot or its number to jump to it, or drag along the bar.
+private struct FontSizeBar: View {
+    @Binding var points: Int
+    private let choices = LyricTextSize.choices
+
+    var body: some View {
+        GeometryReader { proxy in
+            let step = proxy.size.width / CGFloat(choices.count)
+            ZStack(alignment: .top) {
+                Capsule()
+                    .fill(.secondary.opacity(0.4))
+                    .frame(height: 3)
+                    .padding(.horizontal, step / 2)
+                    .padding(.top, 12.5)
+                HStack(spacing: 0) {
+                    ForEach(choices, id: \.self) { choice in
+                        let isChosen = choice == points
+                        VStack(spacing: 4) {
+                            Circle()
+                                .fill(isChosen ? Color.accentColor : Color.gray)
+                                .frame(width: isChosen ? 24 : 10, height: isChosen ? 24 : 10)
+                                .frame(height: 28)
+                            Text("\(choice)")
+                                .font(.system(size: 13, weight: isChosen ? .bold : .regular))
+                                .foregroundStyle(isChosen ? .primary : .secondary)
+                        }
+                        .frame(width: step)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0).onChanged { value in
+                    let index = min(max(Int(value.location.x / step), 0), choices.count - 1)
+                    if choices[index] != points { points = choices[index] }
+                }
+            )
+        }
+        .frame(height: 52)
+        .sensoryFeedback(.selection, trigger: points)
+        .accessibilityElement()
+        .accessibilityLabel("Font size")
+        .accessibilityValue("\(points) points")
+        .accessibilityAdjustableAction { direction in
+            let index = choices.firstIndex(of: points) ?? 0
+            switch direction {
+            case .increment: points = choices[min(index + 1, choices.count - 1)]
+            case .decrement: points = choices[max(index - 1, 0)]
+            @unknown default: break
+            }
+        }
     }
 }

@@ -104,7 +104,7 @@ In the app:
 
 With Spotify, first open **Settings**, paste the Client ID, leave the redirect URI as `carplaylyrics://callback`, and tap **Done**. Then tap **Sign in with Spotify**.
 
-To change how big the lyrics are on CarPlay, open **Settings** in the app and move the font size bar, from 11 to 26 points. Smaller text shows more lines of the song at once.
+To change how big the lyrics are on CarPlay, open **Settings** in the app and tap or drag to a font size from 10 to 26 points. Smaller text shows more lines of the song at once.
 
 If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
 

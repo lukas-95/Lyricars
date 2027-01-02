@@ -50,6 +50,7 @@ final class LyricsSessionController: ObservableObject {
         self.lyricsClient = lyricsClient
         isSignedIn = connector.isSignedIn
         statusMessage = isSignedIn ? readyMessage : signedOutMessage
+        liveActivity.endLeftovers()
         locationKeeper.onRefusalChange = { [weak self] refused in
             Task { @MainActor in self?.isLocationRefused = refused }
         }

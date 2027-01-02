@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct CarPlayLyricsApp: App {
@@ -14,6 +15,9 @@ struct CarPlayLyricsApp: App {
             RootView()
                 .environmentObject(session)
                 .preferredColorScheme(.dark)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
+                    LiveActivityController.endAllBeforeExit()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             session.handleScene(active: phase == .active)

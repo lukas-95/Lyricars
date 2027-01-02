@@ -36,11 +36,12 @@ enum SettingsStore {
         set { UserDefaults.standard.set(newValue, forKey: offsetKey) }
     }
 
-    /// In points, always inside `LyricTextSize.range`.
+    /// In points, always one of `LyricTextSize.choices`.
     static var textSize: Int {
         get {
-            let saved = UserDefaults.standard.object(forKey: textSizeKey) as? Int ?? LyricTextSize.standard
-            return min(max(saved, LyricTextSize.range.lowerBound), LyricTextSize.range.upperBound)
+            LyricTextSize.nearest(
+                to: UserDefaults.standard.object(forKey: textSizeKey) as? Int ?? LyricTextSize.standard
+            )
         }
         set { UserDefaults.standard.set(newValue, forKey: textSizeKey) }
     }
