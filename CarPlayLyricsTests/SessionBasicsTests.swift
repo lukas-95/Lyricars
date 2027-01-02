@@ -106,6 +106,22 @@ final class SessionBasicsTests: XCTestCase {
         XCTAssertEqual(KeychainStore.get(account: "accessToken"), "new-access")
     }
 
+    func testChosenTextSizeIsRemembered() {
+        let saved = SettingsStore.textSize
+        defer { SettingsStore.textSize = saved }
+
+        makeController().textSize = 10
+        XCTAssertEqual(makeController().textSize, 10)
+
+        makeController().textSize = 20
+        XCTAssertEqual(makeController().textSize, 20)
+
+        SettingsStore.textSize = 200
+        XCTAssertEqual(makeController().textSize, 26)
+        SettingsStore.textSize = 25
+        XCTAssertEqual(LyricTextSize.choices.contains(makeController().textSize), true)
+    }
+
     func testSignOutClearsTheSongAndTheTokens() async {
         account.signIn()
         installSong(isPlaying: true)

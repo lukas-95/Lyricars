@@ -4,6 +4,7 @@ import Foundation
 @MainActor
 final class SpotifyConnector: MusicConnector {
     let name = "Spotify"
+    let needsClientID = true
 
     private let auth: SpotifyAuth
     private let player: SpotifyPlayerClient

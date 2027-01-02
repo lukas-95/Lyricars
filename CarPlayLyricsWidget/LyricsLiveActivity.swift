@@ -93,16 +93,19 @@ struct LiveActivityLockScreenView: View {
         .padding(16)
     }
 
-    /// CarPlay fixes the card's size (240x100 points at most), so the current line gets all of it.
-    /// Long lines shrink to fit.
+    private var textPoints: CGFloat { CGFloat(state.textSize) }
+
+    /// CarPlay fixes the card's size (240x100 points at most), so the chosen text size decides how many
+    /// lines of the song fit. The current line comes first, and only whole lines follow it.
     private var carPlayBody: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(state.currentLine)
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
-                .lineLimit(3)
-                .minimumScaleFactor(0.4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            ViewThatFits(in: .vertical) {
+                ForEach(Array((0...state.upcomingLines.count).reversed()), id: \.self) { count in
+                    carPlayLines(upcoming: count)
+                }
+                shrunkCurrentLine
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             if state.status == "Paused" {
                 Label("Paused", systemImage: "pause.fill")
                     .font(.caption2.weight(.semibold))
@@ -111,5 +114,28 @@ struct LiveActivityLockScreenView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
+    }
+
+    private func carPlayLines(upcoming count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(state.currentLine)
+                .font(.system(size: textPoints, weight: .bold))
+                .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
+            ForEach(0..<count, id: \.self) { index in
+                Text(state.upcomingLines[index])
+                    .font(.system(size: textPoints, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// For a line too long for the card at the chosen size.
+    private var shrunkCurrentLine: some View {
+        Text(state.currentLine)
+            .font(.system(size: textPoints, weight: .bold))
+            .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
+            .lineLimit(max(3, LyricTextSize.upcomingLineCount(points: state.textSize) + 1))
+            .minimumScaleFactor(min(1, 13 / textPoints))
     }
 }

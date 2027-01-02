@@ -1,6 +1,24 @@
 import ActivityKit
 import Foundation
 
+/// The font size of the lyrics on the CarPlay Dashboard, in points. Smaller text leaves room for more lines.
+enum LyricTextSize {
+    /// The top is 26 because CarPlay had to draw 34 point text at about 26 to fit a short line.
+    static let choices = Array(stride(from: 10, through: 26, by: 2))
+    static let standard = 14
+
+    /// The choice closest to any number, such as one saved by an older version.
+    static func nearest(to points: Int) -> Int {
+        choices.min { abs($0 - points) < abs($1 - points) } ?? standard
+    }
+
+    /// How many lyric lines to send after the current one. CarPlay shows those that fit.
+    /// The biggest card leaves 88 points of height for text, and a row takes about 1.2 times the font size.
+    static func upcomingLineCount(points: Int) -> Int {
+        max(0, 880 / (points * 12) - 1)
+    }
+}
+
 struct LyricsActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var trackName: String
@@ -9,6 +27,10 @@ struct LyricsActivityAttributes: ActivityAttributes {
         var nextLine: String
         var isPlaying: Bool
         var status: String
+        /// Sent with each update, because the widget cannot read the app's settings without an App Group.
+        var textSize = LyricTextSize.standard
+        /// The lines after `currentLine`, for CarPlay.
+        var upcomingLines: [String] = []
     }
 
     var sessionName: String
@@ -27,7 +49,7 @@ struct SharedLyricsSnapshot: Codable, Equatable {
         trackName: "Lyricars",
         artistName: "",
         currentLine: "Start a session on iPhone",
-        nextLine: "Lyrics appear here while Spotify plays",
+        nextLine: "Lyrics appear here while music plays",
         isPlaying: false,
         status: "Idle",
         updatedAt: Date(timeIntervalSince1970: 0)

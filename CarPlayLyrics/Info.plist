@@ -33,6 +33,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Shows the lyrics of the song playing in the Music app. Lyricars does not change your music or library.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Keeps the lyrics moving on CarPlay while you use another app. Your location is never saved or sent.</string>
 	<key>NSSupportsLiveActivities</key>

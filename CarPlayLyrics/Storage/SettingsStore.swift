@@ -4,6 +4,7 @@ enum SettingsStore {
     private static let clientIDKey = "spotifyClientID"
     private static let redirectKey = "spotifyRedirectURI"
     private static let offsetKey = "lyricOffsetMs"
+    private static let textSizeKey = "lyricTextPoints"
 
     static var clientID: String {
         get {
@@ -33,5 +34,15 @@ enum SettingsStore {
     static var lyricOffsetMs: Int {
         get { UserDefaults.standard.integer(forKey: offsetKey) }
         set { UserDefaults.standard.set(newValue, forKey: offsetKey) }
+    }
+
+    /// In points, always one of `LyricTextSize.choices`.
+    static var textSize: Int {
+        get {
+            LyricTextSize.nearest(
+                to: UserDefaults.standard.object(forKey: textSizeKey) as? Int ?? LyricTextSize.standard
+            )
+        }
+        set { UserDefaults.standard.set(newValue, forKey: textSizeKey) }
     }
 }

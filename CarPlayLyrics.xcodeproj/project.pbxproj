@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000B1 /* DemoPlayerTests.swift */; };
+		D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000101 /* AppleMusicConnectorTests.swift */; };
 		0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */; };
 		D3A0000000000000000000A2 /* DemoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000A1 /* DemoPlayer.swift */; };
+		D3A0000000000000000000F2 /* AppleMusicConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000F1 /* AppleMusicConnector.swift */; };
 		0FE50D4809FFC397B65E910F /* SpotifyConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF0218990A77B47FD13AF0B /* SpotifyConnector.swift */; };
 		657607AE3DB5A38D6A52E208 /* ServiceError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F513A0C4EDC6852D549606D /* ServiceError.swift */; };
 		6979D96142F4A728773D7195 /* MusicConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40FE8F0C68F68EA701D7684 /* MusicConnector.swift */; };
@@ -88,8 +90,10 @@
 
 /* Begin PBXFileReference section */
 		D3A0000000000000000000B1 /* DemoPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayerTests.swift; sourceTree = "<group>"; };
+		D3A000000000000000000101 /* AppleMusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnectorTests.swift; sourceTree = "<group>"; };
 		089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicConnectorTests.swift; sourceTree = "<group>"; };
 		D3A0000000000000000000A1 /* DemoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayer.swift; sourceTree = "<group>"; };
+		D3A0000000000000000000F1 /* AppleMusicConnector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnector.swift; sourceTree = "<group>"; };
 		BCF0218990A77B47FD13AF0B /* SpotifyConnector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyConnector.swift; sourceTree = "<group>"; };
 		4F513A0C4EDC6852D549606D /* ServiceError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceError.swift; sourceTree = "<group>"; };
 		D40FE8F0C68F68EA701D7684 /* MusicConnector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicConnector.swift; sourceTree = "<group>"; };
@@ -144,6 +148,14 @@
 				D3A0000000000000000000D1 /* BackgroundLocationKeeper.swift */,
 			);
 			path = Location;
+			sourceTree = "<group>";
+		};
+		D3A000000000000000000111 /* AppleMusic */ = {
+			isa = PBXGroup;
+			children = (
+				D3A0000000000000000000F1 /* AppleMusicConnector.swift */,
+			);
+			path = AppleMusic;
 			sourceTree = "<group>";
 		};
 		D3A0000000000000000000C1 /* Demo */ = {
@@ -225,6 +237,7 @@
 				14807F9AB3611ED5FDFF8286 /* LyricSyncTests.swift */,
 				7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */,
 				089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */,
+				D3A000000000000000000101 /* AppleMusicConnectorTests.swift */,
 				D3A0000000000000000000B1 /* DemoPlayerTests.swift */,
 				39AE123640303A1838FE3E98 /* SessionBasicsTests.swift */,
 				68F18FECD4E5E22A854B6BF5 /* LRCLIBClientTests.swift */,
@@ -264,6 +277,7 @@
 				6A5910B13A0528F057E9D5AC /* Audio */,
 				D4AA8A346450D13E2523EE5A /* Lyrics */,
 				1204D0935FBB76A63B5BB312 /* Session */,
+				D3A000000000000000000111 /* AppleMusic */,
 				D3A0000000000000000000C1 /* Demo */,
 				D3A0000000000000000000E1 /* Location */,
 				23B521EB188C8779E63F18FB /* Ports */,
@@ -445,6 +459,7 @@
 				E91C2E3F7FEC353E2037554B /* SpotifyAuth.swift in Sources */,
 				21CB51FD96F72ACA55CB5EC3 /* SpotifyPlayerClient.swift in Sources */,
 				0FE50D4809FFC397B65E910F /* SpotifyConnector.swift in Sources */,
+				D3A0000000000000000000F2 /* AppleMusicConnector.swift in Sources */,
 				D3A0000000000000000000A2 /* DemoPlayer.swift in Sources */,
 				657607AE3DB5A38D6A52E208 /* ServiceError.swift in Sources */,
 				6979D96142F4A728773D7195 /* MusicConnector.swift in Sources */,
@@ -474,6 +489,7 @@
 				05E17839BFB82DB797586A72 /* LyricSyncTests.swift in Sources */,
 				B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */,
 				0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */,
+				D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */,
 				D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */,
 				580F135EFA83FBFBD08AD1BB /* SessionBasicsTests.swift in Sources */,
 				D78E9B910C4268D28C82FDC6 /* LRCLIBClientTests.swift in Sources */,

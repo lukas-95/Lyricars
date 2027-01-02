@@ -1,6 +1,6 @@
 # Lyricars
 
-A personal iPhone app for Lucas. While Spotify plays in the car, the current lyric line and the next line show on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard.
+A personal iPhone app for Lucas. While Apple Music plays in the car, the current lyric line and the next line show on the Lock Screen, in the Dynamic Island, and on the CarPlay Dashboard.
 
 This is a sideloaded personal app. It is not an App Store app, and it is not a CarPlay audio app.
 
@@ -8,13 +8,13 @@ This is a sideloaded personal app. It is not an App Store app, and it is not a C
 
 Apple’s CarPlay Developer Guide says CarPlay audio apps must never show song lyrics. Since iOS 26, CarPlay can show iPhone widgets and Live Activities, even when the app itself is not a CarPlay app. This project uses that surface.
 
-A Live Activity cannot fetch Spotify or lyrics by itself. Something has to update it. A free Apple ID cannot use push notifications, so this app updates the Live Activity locally.
+A Live Activity cannot read the music player or fetch lyrics by itself. Something has to update it. A free Apple ID cannot use push notifications, so this app updates the Live Activity locally.
 
-To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with Spotify, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that Lyricars is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
+To keep doing that after the iPhone locks, the app plays a silent audio loop and turns on the Audio background mode. The audio session mixes with the music app, so the music keeps playing. The tradeoff is extra battery use, and iOS may show that Lyricars is using audio. Background tasks are not reliable enough for line-by-line lyrics, so they are not used.
 
 Audio alone is not enough on a real iPhone: iOS can [refuse Live Activity updates](https://developer.apple.com/forums/thread/748569) from an app that stays awake only by playing audio. So the app also uses location while a session runs. It ignores every position, and saves and sends none. iOS asks for permission the first time and shows that Lyricars is using location.
 
-Between Spotify checks, the app estimates the song position from the last `progress_ms` and the clock. Lyric lines change from that estimate, so the app does not need to ask Spotify several times a second.
+Between checks of the music player, the app estimates the song position from the last known position and the clock. It checks Apple Music twice a second and Spotify about every 2.5 seconds.
 
 ## What you need
 
@@ -22,7 +22,8 @@ Between Spotify checks, the app estimates the song position from the last `progr
 - An iPhone on iOS 26 or later.
 - A car or head unit with CarPlay.
 - A free Apple ID is enough. You do not need the paid Apple Developer Program.
-- A Spotify account. Spotify’s developer rules require the owner of a personal developer app to have Spotify Premium. Reading what is playing does not control playback, but a personal developer app can be refused if the owner is not Premium.
+- Songs played in Apple’s Music app. The app reads them on the iPhone, with no account setup or Client ID.
+- Only if you switch the app back to Spotify: a Spotify account. Spotify’s developer rules require the owner of a personal developer app to have Spotify Premium. Reading what is playing does not control playback, but a personal developer app can be refused if the owner is not Premium.
 - About 15 minutes for the first setup.
 
 Free signing limits, from Apple:
@@ -32,7 +33,9 @@ Free signing limits, from Apple:
 - Push notifications are not available on a free account. This app does not use them.
 - Apple’s current capability list includes App Groups, Background Modes, and Keychain Sharing for a free Apple Developer account. This app uses one App Group so the CarPlay widget can read the latest lyric lines. Live Activities themselves do not need the App Group. If Xcode says your Personal Team cannot use App Groups, see [If signing complains about App Groups](#if-signing-complains-about-app-groups).
 
-## 1. Create the Spotify developer app
+## 1. Create the Spotify developer app (Spotify only)
+
+Skip this step with Apple Music, which is what the app uses now. To use Spotify instead, replace `AppleMusicConnector()` with `SpotifyConnector()` in `CarPlayLyrics/CarPlayLyricsApp.swift`.
 
 1. Open [https://developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and log in with the Spotify account you use in the car.
 2. Accept the developer terms if Spotify asks.
@@ -95,13 +98,13 @@ You do not need to turn on Push Notifications, iCloud, or Sign in with Apple.
 
 In the app:
 
-1. Tap **Settings**.
-2. Paste the Spotify Client ID.
-3. Leave the redirect URI as `carplaylyrics://callback`.
-4. Tap **Done**.
-5. Tap **Sign in with Spotify** and approve access.
-6. Play a song in Spotify. The phone screen should show the timed lyrics.
-7. Tap **Start CarPlay lyrics** before you drive. Choose **Allow While Using App** when iOS asks about location. Leave that session running. You can lock the iPhone.
+1. Tap **Connect Apple Music** and allow access.
+2. Play a song in the Music app. The phone screen should show the timed lyrics.
+3. Tap **Start CarPlay lyrics** before you drive. Choose **Allow While Using App** when iOS asks about location. Leave that session running. You can lock the iPhone.
+
+With Spotify, first open **Settings**, paste the Client ID, leave the redirect URI as `carplaylyrics://callback`, and tap **Done**. Then tap **Sign in with Spotify**.
+
+To change how big the lyrics are on CarPlay, open **Settings** in the app and tap or drag to a font size from 10 to 26 points. Smaller text shows more lines of the song at once.
 
 If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
 
@@ -116,11 +119,11 @@ Do this once, while parked:
 5. Tap **Widgets**, add **Lyricars**, and place it where you can glance at it.
 6. On the iPhone, open **Settings → Lyricars** and make sure **Live Activities** is on.
 
-Then play Spotify and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. Apple fixes its size, so on CarPlay it shows only the current line, as large as fits. The widget can lag, because iOS decides how often a widget redraws.
+Then play music and start the CarPlay lyrics session on the iPhone. The Live Activity appears on the CarPlay Dashboard by itself. If the Dashboard is not on screen, CarPlay may show the update as a banner. The widget is the extra small tile next to the map. The Live Activity is the one that stays in time with the song. Apple fixes its size, so on CarPlay it shows only the current line, as large as fits. The widget can lag, because iOS decides how often a widget redraws.
 
 To see lyrics beside Waze or another navigation app, stay on the CarPlay Dashboard, where the map and the Live Activity share the screen. When the navigation app fills the screen, CarPlay does not keep the lyrics on it.
 
-The lyrics pause when Spotify pauses, and they follow a skip to the next song.
+The lyrics pause when the music pauses, and they follow a skip to the next song.
 
 ## 6. Reinstall every 7 days
 
@@ -139,6 +142,7 @@ Reinstalling before day 7 does not always start a fresh 7 days from the new inst
 ## Known limitations
 
 - CarPlay itself is not verified from this Mac build. The Live Activity and widget are built for the iOS 26 CarPlay surfaces, but the car screen, wireless delay, and Dashboard layout need a real iPhone and a real CarPlay connection.
+- Songs in the Music app without a title, and songs shared from another device, cannot be read.
 - Spotify login, currently-playing updates, and token refresh need your Client ID and your Spotify account. Those calls were not exercised here.
 - LRCLIB is a free community lyrics database. Some songs have no lyrics, some have only untimed lyrics, and a radio edit can match the wrong version. Untimed lyrics show on the phone with a clear “No synced lyrics” state and do not pretend to follow the song.
 - Without location access, lyrics can freeze while another app is open on the iPhone.
@@ -148,7 +152,7 @@ Reinstalling before day 7 does not always start a fresh 7 days from the new inst
 - The CarPlay widget depends on the App Group. The Live Activity does not.
 - Spotify can rate-limit or quota-limit a personal developer app. The app waits when Spotify asks it to, and it checks about every 2.5 seconds while a song is playing.
 - Podcasts and non-track items are ignored.
-- This app reads Spotify. It does not play, pause, or skip songs.
+- This app only reads the music player. It does not play, pause, or skip songs.
 - Free provisioning cannot use push updates, so there is no server and no remote refresh.
 
 ## If signing complains about App Groups
@@ -170,10 +174,10 @@ The Dashboard Live Activity remains the surface to use in the car.
 
 ## Project layout
 
-- `CarPlayLyrics/` — iPhone app: Spotify sign-in, lyrics screen, session button.
+- `CarPlayLyrics/` — iPhone app: music connection, lyrics screen, session button.
   - `Ports/` — what the app needs from any music player (`MusicConnector`) and any lyrics service (`LyricsProviding`).
   - `Session/` — the main logic. It uses only the ports, so it does not know about Spotify.
-  - `Spotify/` and `Lyrics/` — the connectors behind those ports.
+  - `AppleMusic/`, `Spotify/` and `Lyrics/` — the connectors behind those ports.
 - `CarPlayLyricsWidget/` — Live Activity and the small CarPlay / Home Screen widget.
 - `Shared/` — LRC parser, lyric timing, and the Live Activity data.
 - `CarPlayLyricsTests/` — unit tests for lyrics parsing and timing, Spotify tokens, lyrics lookup, song changes, and the session. They use made-up responses, never the real services.
@@ -181,13 +185,13 @@ The Dashboard Live Activity remains the surface to use in the car.
 
 ### Add another music player
 
-1. Write a type that conforms to `MusicConnector`. `SpotifyConnector` is the example to follow.
+1. Write a type that conforms to `MusicConnector`. Follow `AppleMusicConnector` for a player on the iPhone, or `SpotifyConnector` for a web service.
 2. Make its errors conform to `ServiceError`, so the app knows when to wait or ask for a new sign-in.
 3. Pass it to the session in `CarPlayLyricsApp.swift`, the only place that chooses a player.
 
-The app uses one player at a time, and it has no screen to choose between players yet. The Settings screen still holds Spotify's Client ID and redirect URI.
+The app uses one player at a time, and it has no screen to choose between players yet. The Settings screen shows Spotify's Client ID and redirect URI only when the app uses Spotify.
 
-### Try it without Spotify
+### Try it without a music app
 
 Debug builds include a demo player that needs no account or Client ID. It makes no sound. It starts the CarPlay session by itself and repeats 90 seconds of numbered lines with a skip and a pause.
 

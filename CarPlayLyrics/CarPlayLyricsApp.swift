@@ -1,7 +1,9 @@
 import SwiftUI
+import UIKit
 
 @main
 struct CarPlayLyricsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// The one place that chooses the music player and the lyrics service.
     @StateObject private var session = Self.makeSession()
     #if DEBUG
@@ -33,6 +35,13 @@ struct CarPlayLyricsApp: App {
             return LyricsSessionController(connector: DemoConnector(), lyricsClient: DemoLyrics())
         }
         #endif
-        return LyricsSessionController(connector: SpotifyConnector(), lyricsClient: LRCLIBClient())
+        return LyricsSessionController(connector: AppleMusicConnector(), lyricsClient: LRCLIBClient())
+    }
+}
+
+/// SwiftUI views are already gone when iOS closes the app, so they cannot react to it. The app delegate can.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func applicationWillTerminate(_ application: UIApplication) {
+        LiveActivityController.endAllBeforeExit()
     }
 }

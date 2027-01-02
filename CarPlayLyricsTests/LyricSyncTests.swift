@@ -50,6 +50,23 @@ final class LyricSyncTests: XCTestCase {
         XCTAssertEqual(position.nextLine, "Sung")
     }
 
+    func testUpcomingLinesFollowTheCurrentLineAndSkipBlanks() {
+        let song = lines + [LyricLine(timeMs: 9_000, text: " "), LyricLine(timeMs: 10_000, text: "Fourth")]
+
+        XCTAssertEqual(LyricSync.upcomingLines(in: song, after: 0, limit: 5), ["Second", "Third", "Fourth"])
+        XCTAssertEqual(LyricSync.upcomingLines(in: song, after: 0, limit: 1), ["Second"])
+        XCTAssertEqual(LyricSync.upcomingLines(in: song, after: 4, limit: 5), [])
+        // Before the song's first line, that line is already on screen.
+        XCTAssertEqual(LyricSync.upcomingLines(in: song, after: nil, limit: 1), ["Second"])
+        XCTAssertEqual(LyricSync.upcomingLines(in: [], after: nil, limit: 5), [])
+    }
+
+    func testSmallerTextShowsMoreLines() {
+        let counts = LyricTextSize.choices.map(LyricTextSize.upcomingLineCount)
+        XCTAssertEqual(LyricTextSize.choices, [10, 12, 14, 16, 18, 20, 22, 24, 26])
+        XCTAssertEqual(counts, [6, 5, 4, 3, 3, 2, 2, 2, 1])
+    }
+
     func testClockInterpolatesOnlyWhilePlaying() {
         let captured = Date(timeIntervalSince1970: 1_000)
         let playing = PlaybackClock(

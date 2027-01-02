@@ -47,6 +47,29 @@ final class LiveActivityController {
         WidgetCenter.shared.reloadTimelines(ofKind: "CarPlayLyricsWidget")
     }
 
+    /// Clears lyrics left on CarPlay by an earlier run that iOS stopped without warning.
+    func endLeftovers() {
+        // Listed now, so a Live Activity that starts a moment later is safe.
+        let leftovers = Activity<LyricsActivityAttributes>.activities
+        Task {
+            for existing in leftovers {
+                await existing.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    /// Clears the lyrics while the app is closing. It waits, because iOS stops the app as soon as this returns.
+    nonisolated static func endAllBeforeExit() {
+        let done = DispatchSemaphore(value: 0)
+        Task.detached {
+            for existing in Activity<LyricsActivityAttributes>.activities {
+                await existing.end(nil, dismissalPolicy: .immediate)
+            }
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + 2)
+    }
+
     private func endAll() async {
         for existing in Activity<LyricsActivityAttributes>.activities {
             await existing.end(nil, dismissalPolicy: .immediate)

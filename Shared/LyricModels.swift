@@ -80,6 +80,17 @@ enum LyricSync {
         )
     }
 
+    /// The sung lines after the current one. Before the first timestamp the first line counts as current,
+    /// because that is the line shown. Long lines are cut, since iOS limits a Live Activity update to 4 KB.
+    static func upcomingLines(in lines: [LyricLine], after currentIndex: Int?, limit: Int) -> [String] {
+        lines.dropFirst((currentIndex ?? 0) + 1)
+            .lazy
+            .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .prefix(limit)
+            .map { String($0.prefix(120)) }
+    }
+
     static func displayText(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? "♪" : trimmed

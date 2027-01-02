@@ -26,6 +26,9 @@ final class LyricsSessionController: ObservableObject {
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
+    @Published var textSize: Int = SettingsStore.textSize {
+        didSet { SettingsStore.textSize = textSize }
+    }
 
     private let connector: MusicConnector
     private let lyricsClient: LyricsProviding
@@ -47,6 +50,7 @@ final class LyricsSessionController: ObservableObject {
         self.lyricsClient = lyricsClient
         isSignedIn = connector.isSignedIn
         statusMessage = isSignedIn ? readyMessage : signedOutMessage
+        liveActivity.endLeftovers()
         locationKeeper.onRefusalChange = { [weak self] refused in
             Task { @MainActor in self?.isLocationRefused = refused }
         }
@@ -54,6 +58,8 @@ final class LyricsSessionController: ObservableObject {
 
     /// The connected player's name, for on-screen text.
     var playerName: String { connector.name }
+
+    var needsClientID: Bool { connector.needsClientID }
 
     private var readyMessage: String {
         "Play a song in \(playerName), then start the CarPlay session."
@@ -200,6 +206,8 @@ final class LyricsSessionController: ObservableObject {
         if let pauseUntil, pauseUntil > Date() {
             return pauseUntil.timeIntervalSinceNow
         }
+        // A failed lookup is retried on every check, so keep the slower pace for the lyrics service.
+        if let interval = connector.pollInterval, lookup != .failed { return interval }
         guard let track else { return AppConfig.idlePollInterval }
         return track.isPlaying ? AppConfig.playingPollInterval : AppConfig.pausedPollInterval
     }
@@ -380,7 +388,15 @@ final class LyricsSessionController: ObservableObject {
             currentLine: current,
             nextLine: next,
             isPlaying: track?.isPlaying ?? false,
-            status: status
+            status: status,
+            textSize: textSize,
+            upcomingLines: track != nil && availability == .synced
+                ? LyricSync.upcomingLines(
+                    in: syncedLines,
+                    after: position.currentIndex,
+                    limit: LyricTextSize.upcomingLineCount(points: textSize)
+                )
+                : []
         )
     }
 
