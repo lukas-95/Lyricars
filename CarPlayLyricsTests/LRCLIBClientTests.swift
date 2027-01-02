@@ -110,6 +110,38 @@ final class LRCLIBClientTests: XCTestCase {
         XCTAssertEqual(lyrics.syncedLines.map(\.text), ["Right song"])
     }
 
+    func testLastSearchAcceptsOtherBracketsAndOneSharedArtist() async throws {
+        StubURLProtocol.install { request in
+            guard request.url?.path() == "/api/search" else { return .init(404) }
+            guard request.queryFields == ["track_name": #"Os "Loco" Lá Da Fronteira"#] else { return .init(200, "[]") }
+            return .init(200, """
+            [
+              {"trackName": "Os Loco Lá da Fronteira", "artistName": "Someone Else", "duration": 180.4,
+               "syncedLyrics": "[00:01.00] Wrong artist"},
+              {"trackName": "Os Loco Lá da Fronteira", "artistName": "César Oliveira & Rogério Melo", "duration": 182,
+               "syncedLyrics": "[00:01.00] Wrong length"},
+              {"trackName": "Os “Loco” La da Fronteira (Ao Vivo)", "artistName": "Cezar Oliveira & Rogério Melo",
+               "duration": 180, "syncedLyrics": "[00:01.00] Right song"}
+            ]
+            """)
+        }
+
+        let lyrics = try await client.lyrics(for: makeTrack(
+            name: #"Os "Loco" Lá Da Fronteira (Rancheira)"#,
+            artist: "César Oliveira & Rogério Melo"
+        ))
+
+        XCTAssertEqual(lyrics.syncedLines.map(\.text), ["Right song"])
+    }
+
+    func testMissesOfAnOlderSearchCountAsNew() {
+        let track = makeTrack()
+        LyricsCache.save(CachedLyrics(
+            trackID: track.id, availability: .missing, syncedLRC: nil, plainLyrics: nil, savedAt: Date()
+        ))
+        XCTAssertNil(client.savedAvailability(for: track))
+    }
+
     func testGuestsAreRemovedButVersionsStay() {
         XCTAssertEqual(SongName.withoutGuests("Aquecimento Toda Hora (feat. MC Marcelly)"), "Aquecimento Toda Hora")
         XCTAssertEqual(SongName.withoutGuests("Song (feat. Guest) [Remix]"), "Song [Remix]")

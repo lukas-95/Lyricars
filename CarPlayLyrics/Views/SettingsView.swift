@@ -109,6 +109,7 @@ private struct OfflineLyricsSection: View {
                 }
                 .disabled(isSaving)
                 Label(result, systemImage: resultIcon)
+                    .lineLimit(2, reservesSpace: true)
             }
             if savedBytes > 0 {
                 Button("Delete saved lyrics (\(Int64(savedBytes).formatted(.byteCount(style: .file))))", role: .destructive) {

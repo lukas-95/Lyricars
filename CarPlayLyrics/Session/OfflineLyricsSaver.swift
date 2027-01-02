@@ -33,7 +33,7 @@ final class OfflineLyricsSaver: ObservableObject {
     init(
         connector: MusicConnector,
         lyrics: LyricsProviding,
-        breakBetweenSongs: Duration = .milliseconds(300),
+        breakBetweenSongs: Duration = .seconds(1),
         shortestCheck: Duration = .seconds(1)
     ) {
         self.connector = connector

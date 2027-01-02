@@ -24,10 +24,15 @@ extension LRCLIBError: ServiceError {
 final class LRCLIBClient: LyricsProviding {
     /// A song without lyrics counts as new again after a week, because someone may have added them.
     private static let missLifetime: TimeInterval = 7 * 86_400
+    /// Raise this when the search improves, so that songs it missed are looked up again.
+    private static let searchVersion = 2
 
     func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability? {
         guard let cached = LyricsCache.load(trackID: track.id) else { return nil }
-        if cached.availability == .missing, Date().timeIntervalSince(cached.savedAt) > Self.missLifetime { return nil }
+        if cached.availability == .missing {
+            let isRecent = Date().timeIntervalSince(cached.savedAt) <= Self.missLifetime
+            guard isRecent, cached.searchVersion == Self.searchVersion else { return nil }
+        }
         return cached.availability
     }
 
@@ -49,13 +54,18 @@ final class LRCLIBClient: LyricsProviding {
             return store(record, trackID: track.id)
         }
 
+        if let record = try await searchByTitle(track) {
+            return store(record, trackID: track.id)
+        }
+
         // Only `savedAvailability` uses this, so that checking for new songs skips this one.
         LyricsCache.save(CachedLyrics(
             trackID: track.id,
             availability: .missing,
             syncedLRC: nil,
             plainLyrics: nil,
-            savedAt: Date()
+            savedAt: Date(),
+            searchVersion: Self.searchVersion
         ))
         return FetchedLyrics(availability: .missing, syncedLines: [], plainLines: [])
     }
@@ -103,12 +113,32 @@ final class LRCLIBClient: LyricsProviding {
         return best(matches, for: track)
     }
 
-    private func search(name: String, artist: String) async throws -> [LRCLIBRecord] {
+    /// Names differ between services: "(Rancheira)" against "(Ao Vivo)", or one of two singers misspelled.
+    /// This last search ignores text in brackets and asks for only one artist in common,
+    /// so the length has to be almost the same.
+    private func searchByTitle(_ track: NowPlayingTrack) async throws -> LRCLIBRecord? {
+        let name = SongName.withoutBrackets(track.name)
+        let title = SongName.key(name)
+        let artists = Set(SongName.artists(track.artist).map(SongName.key)).subtracting([""])
+        guard !title.isEmpty, !artists.isEmpty else { return nil }
+
+        let matches = try await search(name: name, artist: nil).filter { record in
+            guard let recordName = record.trackName,
+                  let recordArtist = record.artistName,
+                  let duration = record.duration
+            else { return false }
+            return SongName.key(SongName.withoutBrackets(recordName)) == title
+                && !artists.isDisjoint(with: SongName.artists(recordArtist).map(SongName.key))
+                && abs(duration - Double(track.durationMs) / 1000) <= 1
+        }
+        return best(matches, for: track)
+    }
+
+    private func search(name: String, artist: String?) async throws -> [LRCLIBRecord] {
         var components = URLComponents(url: AppConfig.lrclibSearchURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [
-            URLQueryItem(name: "track_name", value: name),
-            URLQueryItem(name: "artist_name", value: artist)
-        ]
+            URLQueryItem(name: "track_name", value: name)
+        ] + (artist.map { [URLQueryItem(name: "artist_name", value: $0)] } ?? [])
         guard let url = components.url else { return [] }
         let (data, http) = try await send(url)
         guard (200..<300).contains(http.statusCode) else {
@@ -211,6 +241,30 @@ enum SongName {
             )
             .trimmingCharacters(in: .whitespaces)
         return cleaned.isEmpty ? title : cleaned
+    }
+
+    /// "Song (Live) [Remix]" becomes "Song".
+    static func withoutBrackets(_ title: String) -> String {
+        let cleaned = withoutGuests(title)
+            .replacingOccurrences(of: #"\s*[(\[][^)\]]*[)\]]"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? title : cleaned
+    }
+
+    /// "One, Two & Three" becomes "One", "Two" and "Three".
+    static func artists(_ artist: String) -> [String] {
+        artist
+            .replacingOccurrences(
+                of: #",|\s&\s|\s(?:feat|ft)\.?\s"#,
+                with: "\n",
+                options: [.regularExpression, .caseInsensitive]
+            )
+            .components(separatedBy: "\n")
+    }
+
+    /// Only letters and digits, so quotes, accents and capitals do not matter.
+    static func key(_ text: String) -> String {
+        folded(text).filter { $0.isLetter || $0.isNumber }
     }
 
     /// "One, Two & Three" becomes "One".
