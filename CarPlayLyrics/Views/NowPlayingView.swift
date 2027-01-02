@@ -184,9 +184,9 @@ private struct SongTimingBar: View {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
             } label: {
-                Label(title, systemImage: isMarked ? "flag.fill" : "flag")
+                Label(title, systemImage: session.songOffsetMs != nil || session.showsTimingWarning ? "flag.fill" : "flag")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(isMarked ? Color.orange : Color.white.opacity(0.55))
+                    .foregroundStyle(color)
                     .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -194,7 +194,7 @@ private struct SongTimingBar: View {
             if isOpen {
                 HStack(spacing: 12) {
                     step("Earlier", by: -100)
-                    Text("\(session.currentOffsetMs) ms")
+                    Text(verbatim: "\(session.currentOffsetMs) ms")
                         .font(.headline)
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -205,7 +205,7 @@ private struct SongTimingBar: View {
                     .font(.caption)
                     .foregroundStyle(Color.white.opacity(0.55))
                 if session.songOffsetMs != nil {
-                    Button("Use the default (\(session.lyricOffsetMs) ms)") {
+                    Button("Use the default (\(String(session.lyricOffsetMs)) ms)") {
                         session.songOffsetMs = nil
                     }
                     .font(.caption.weight(.semibold))
@@ -217,7 +217,11 @@ private struct SongTimingBar: View {
         .padding(.bottom, 10)
     }
 
-    private var isMarked: Bool { session.songOffsetMs != nil || session.showsTimingWarning }
+    /// Orange only while the timing is in doubt. A song with its own timing is settled.
+    private var color: Color {
+        if session.showsTimingWarning { return .orange }
+        return session.songOffsetMs != nil ? .white : .white.opacity(0.55)
+    }
 
     private var title: String {
         if let offset = session.songOffsetMs { return "This song: \(offset) ms" }

@@ -46,7 +46,7 @@ struct SettingsView: View {
 
                 Section("Default lyric timing") {
                     Stepper(value: $session.lyricOffsetMs, in: -2000...2000, step: 100) {
-                        Text("Offset \(session.lyricOffsetMs) ms")
+                        Text("Offset \(String(session.lyricOffsetMs)) ms")
                     }
                     Text("Used for every song that does not have its own timing. To change only one song, tap the flag above its lyrics while it plays. If lyrics show up too early, raise the offset. If they show up late, lower it. Car Bluetooth and wireless CarPlay can add a short delay.")
                         .font(.footnote)
