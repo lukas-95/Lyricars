@@ -3,6 +3,7 @@ import UIKit
 
 @main
 struct CarPlayLyricsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// The one place that chooses the music player and the lyrics service.
     @StateObject private var session = Self.makeSession()
     #if DEBUG
@@ -15,9 +16,6 @@ struct CarPlayLyricsApp: App {
             RootView()
                 .environmentObject(session)
                 .preferredColorScheme(.dark)
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
-                    LiveActivityController.endAllBeforeExit()
-                }
         }
         .onChange(of: scenePhase) { _, phase in
             session.handleScene(active: phase == .active)
@@ -38,5 +36,12 @@ struct CarPlayLyricsApp: App {
         }
         #endif
         return LyricsSessionController(connector: AppleMusicConnector(), lyricsClient: LRCLIBClient())
+    }
+}
+
+/// SwiftUI views are already gone when iOS closes the app, so they cannot react to it. The app delegate can.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func applicationWillTerminate(_ application: UIApplication) {
+        LiveActivityController.endAllBeforeExit()
     }
 }
