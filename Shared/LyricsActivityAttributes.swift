@@ -27,6 +27,8 @@ struct LyricsActivityAttributes: ActivityAttributes {
         var nextLine: String
         var isPlaying: Bool
         var status: String
+        /// The status text is translated, so the card asks this instead.
+        var isPaused = false
         /// Sent with each update, because the widget cannot read the app's settings without an App Group.
         var textSize = LyricTextSize.standard
         /// The lines after `currentLine`, for CarPlay.
@@ -48,10 +50,10 @@ struct SharedLyricsSnapshot: Codable, Equatable {
     static let idle = SharedLyricsSnapshot(
         trackName: "Lyricars",
         artistName: "",
-        currentLine: "Start a session on iPhone",
-        nextLine: "Lyrics appear here while music plays",
+        currentLine: String(localized: "Start a session on iPhone"),
+        nextLine: String(localized: "Lyrics appear here while music plays"),
         isPlaying: false,
-        status: "Idle",
+        status: String(localized: "Idle"),
         updatedAt: Date(timeIntervalSince1970: 0)
     )
 }

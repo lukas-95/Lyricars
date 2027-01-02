@@ -19,11 +19,11 @@ struct NowPlayingView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(session.track?.name ?? "Nothing playing")
+            Text(session.track?.name ?? String(localized: "Nothing playing"))
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .lineLimit(2)
-            Text(session.track?.artist ?? "Play a song in \(session.playerName)")
+            Text(session.track?.artist ?? String(localized: "Play a song in \(session.playerName)"))
                 .font(.subheadline)
                 .foregroundStyle(Color.white.opacity(0.65))
             Text(session.statusMessage)
@@ -146,30 +146,30 @@ struct NowPlayingView: View {
 
     private var emptyTitle: String {
         switch session.availability {
-        case .instrumental: return "Instrumental"
+        case .instrumental: return String(localized: "Instrumental")
         case .missing:
-            if session.track == nil { return "Waiting for \(session.playerName)" }
+            if session.track == nil { return String(localized: "Waiting for \(session.playerName)") }
             switch session.lookup {
-            case .loading: return "Loading lyrics…"
-            case .loaded: return "No lyrics found"
-            case .failed: return "Could not load lyrics"
+            case .loading: return String(localized: "Loading lyrics…")
+            case .loaded: return String(localized: "No lyrics found")
+            case .failed: return String(localized: "Could not load lyrics")
             }
-        case .plainOnly: return "No synced lyrics"
-        case .synced: return "Waiting for \(session.playerName)"
+        case .plainOnly: return String(localized: "No synced lyrics")
+        case .synced: return String(localized: "Waiting for \(session.playerName)")
         }
     }
 
     private var emptyDetail: String {
         if session.track == nil {
-            return "Open \(session.playerName) and play a song. This screen follows along."
+            return String(localized: "Open \(session.playerName) and play a song. This screen follows along.")
         }
         if session.availability == .instrumental {
-            return "This track is marked as instrumental."
+            return String(localized: "This track is marked as instrumental.")
         }
         switch session.lookup {
-        case .loading: return "Looking for this song on LRCLIB."
-        case .loaded: return "LRCLIB does not have lyrics for this song yet."
-        case .failed: return "The app will keep trying while this song plays."
+        case .loading: return String(localized: "Looking for the lyrics of this song.")
+        case .loaded: return String(localized: "No lyrics service has this song yet.")
+        case .failed: return String(localized: "The app will keep trying while this song plays.")
         }
     }
 }
@@ -224,11 +224,13 @@ private struct SongTimingBar: View {
     }
 
     private var title: String {
-        if let offset = session.songOffsetMs { return "This song: \(offset) ms" }
-        return session.showsTimingWarning ? "Timing may be off" : "Adjust timing"
+        if let offset = session.songOffsetMs { return String(localized: "This song: \(String(offset)) ms") }
+        return session.showsTimingWarning
+            ? String(localized: "Timing may be off")
+            : String(localized: "Adjust timing")
     }
 
-    private func step(_ title: String, by change: Int) -> some View {
+    private func step(_ title: LocalizedStringKey, by change: Int) -> some View {
         Button {
             session.songOffsetMs = min(max(session.currentOffsetMs + change, -5_000), 5_000)
         } label: {

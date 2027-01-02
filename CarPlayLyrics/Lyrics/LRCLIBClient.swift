@@ -7,9 +7,9 @@ enum LRCLIBError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .rateLimited:
-            return "The lyrics service asked the app to wait before requesting more songs."
+            return String(localized: "The lyrics service asked the app to wait before requesting more songs.")
         case .http(let code):
-            return "Lyrics request failed (\(code))."
+            return String(localized: "Lyrics request failed (\(code)).")
         }
     }
 }

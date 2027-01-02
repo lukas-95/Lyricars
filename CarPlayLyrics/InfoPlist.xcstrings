@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleMusicUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the lyrics of the song playing in the Music app. Lyricars does not change your music or library."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra a letra da música que está tocando no app Música. O Lyricars não altera suas músicas nem sua biblioteca."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps the lyrics moving on CarPlay while you use another app. Your location is never saved or sent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém a letra andando no CarPlay enquanto você usa outro app. Sua localização nunca é salva nem enviada."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

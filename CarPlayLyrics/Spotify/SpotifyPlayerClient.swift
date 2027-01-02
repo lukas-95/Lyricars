@@ -9,15 +9,15 @@ enum SpotifyPlayerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unauthorized:
-            return "Spotify sign-in expired. Sign in again."
+            return String(localized: "Spotify sign-in expired. Sign in again.")
         case .forbidden:
-            return "Spotify refused this request. The developer-app owner needs Spotify Premium, and this account must be the owner or on that app’s allowlist."
+            return String(localized: "Spotify refused this request. The developer-app owner needs Spotify Premium, and this account must be the owner or on that app’s allowlist.")
         case .rateLimited(_, let quotaExceeded):
             return quotaExceeded
-                ? "Spotify’s request quota is used up for now. Lyrics will resume after the wait Spotify asked for."
-                : "Spotify asked the app to slow down. Waiting, then trying again."
+                ? String(localized: "Spotify’s request quota is used up for now. Lyrics will resume after the wait Spotify asked for.")
+                : String(localized: "Spotify asked the app to slow down. Waiting, then trying again.")
         case .http(let code):
-            return "Spotify request failed (\(code))."
+            return String(localized: "Spotify request failed (\(code)).")
         }
     }
 }

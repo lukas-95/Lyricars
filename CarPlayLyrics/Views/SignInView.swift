@@ -34,7 +34,7 @@ struct SignInView: View {
                     isSigningIn = false
                 }
             } label: {
-                Text(isSigningIn ? "Signing in…" : signInTitle)
+                Text(isSigningIn ? String(localized: "Signing in…") : signInTitle)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -50,6 +50,8 @@ struct SignInView: View {
     }
 
     private var signInTitle: String {
-        session.needsClientID ? "Sign in with \(session.playerName)" : "Connect \(session.playerName)"
+        session.needsClientID
+            ? String(localized: "Sign in with \(session.playerName)")
+            : String(localized: "Connect \(session.playerName)")
     }
 }

@@ -1,0 +1,1062 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld points" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pontos"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta"
+          }
+        }
+      }
+    },
+    "Add your Spotify Client ID in Settings first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro, adicione o Client ID do Spotify nos Ajustes."
+          }
+        }
+      }
+    },
+    "Adjust timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar o tempo"
+          }
+        }
+      }
+    },
+    "Allow Lyricars to use Apple Music in iPhone Settings → Apps → Lyricars → Media & Apple Music." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que o Lyricars use o Apple Music em Ajustes do iPhone → Apps → Lyricars → Mídia e Apple Music."
+          }
+        }
+      }
+    },
+    "CarPlay text size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do texto no CarPlay"
+          }
+        }
+      }
+    },
+    "Check for new songs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurar músicas novas"
+          }
+        }
+      }
+    },
+    "Connect %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar ao %@"
+          }
+        }
+      }
+    },
+    "Connect %@ so this app can see the song you are playing. The current line and the next line then show on the Lock Screen and on CarPlay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte o %@ para o app ver a música que está tocando. O verso atual e o próximo aparecem na Tela Bloqueada e no CarPlay."
+          }
+        }
+      }
+    },
+    "Could not load lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar a letra"
+          }
+        }
+      }
+    },
+    "Could not open the Spotify sign-in page." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir a página de login do Spotify."
+          }
+        }
+      }
+    },
+    "Could not reach the lyrics service. Songs saved so far are kept. Check the internet and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar o serviço de letras. As letras já salvas continuam aqui. Verifique a internet e tente de novo."
+          }
+        }
+      }
+    },
+    "Could not start the Live Activity: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar a Atividade ao Vivo: %@"
+          }
+        }
+      }
+    },
+    "Current and next lyric line while a session is running." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O verso atual e o próximo enquanto uma sessão está ativa."
+          }
+        }
+      }
+    },
+    "Default lyric timing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo padrão da letra"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
+          }
+        }
+      }
+    },
+    "Delete all saved lyrics?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar todas as letras salvas?"
+          }
+        }
+      }
+    },
+    "Delete saved lyrics (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar letras salvas (%@)"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Earlier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiantar"
+          }
+        }
+      }
+    },
+    "Font size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho da fonte"
+          }
+        }
+      }
+    },
+    "For trips without internet. Download the songs in the Music app first, and keep Lyricars open until the check ends. The lyrics of songs you play are always saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para viagens sem internet. Primeiro baixe as músicas no app Música e deixe o Lyricars aberto até a busca terminar. As letras das músicas que você toca são sempre salvas."
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado"
+          }
+        }
+      }
+    },
+    "Instrumental" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrumental"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrasar"
+          }
+        }
+      }
+    },
+    "Leave this session running. Lock the iPhone; lyrics keep updating." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe esta sessão ativa. Você pode bloquear o iPhone, e a letra continua andando."
+          }
+        }
+      }
+    },
+    "Loading lyrics…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando a letra…"
+          }
+        }
+      }
+    },
+    "Looking for new songs…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurando músicas novas…"
+          }
+        }
+      }
+    },
+    "Looking for the lyrics of this song." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurando a letra desta música."
+          }
+        }
+      }
+    },
+    "Lyrics appear here while music plays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letra aparece aqui enquanto a música toca"
+          }
+        }
+      }
+    },
+    "Lyrics can freeze while another app is open. To prevent it, allow location for Lyricars in iPhone Settings. Your location is never saved or sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letra pode travar enquanto outro app está aberto. Para evitar isso, permita a localização para o Lyricars nos Ajustes do iPhone. Sua localização nunca é salva nem enviada."
+          }
+        }
+      }
+    },
+    "Lyrics for the car" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras para o carro"
+          }
+        }
+      }
+    },
+    "Lyrics late? Tap Earlier. This changes only this song." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letra está atrasada? Toque em Adiantar. Isso muda só esta música."
+          }
+        }
+      }
+    },
+    "Lyrics request failed (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido da letra falhou (%lld)."
+          }
+        }
+      }
+    },
+    "New lyrics saved: %lld. %lld of %lld songs have timed lyrics." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras novas salvas: %1$lld. %2$lld de %3$lld músicas têm letra sincronizada."
+          }
+        }
+      }
+    },
+    "No downloaded songs found in the Music app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma música baixada no app Música"
+          }
+        }
+      }
+    },
+    "No lyrics found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra não encontrada"
+          }
+        }
+      }
+    },
+    "No lyrics service has this song yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum serviço de letras tem esta música ainda."
+          }
+        }
+      }
+    },
+    "No new lyrics. %lld of %lld songs have timed lyrics." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma letra nova. %1$lld de %2$lld músicas têm letra sincronizada."
+          }
+        }
+      }
+    },
+    "No synced lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra sem sincronia"
+          }
+        }
+      }
+    },
+    "Not checked since the app opened" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma busca desde que o app abriu"
+          }
+        }
+      }
+    },
+    "Not signed in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conectado"
+          }
+        }
+      }
+    },
+    "Nothing is playing on %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada tocando no %@."
+          }
+        }
+      }
+    },
+    "Nothing playing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada tocando"
+          }
+        }
+      }
+    },
+    "Offline lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras offline"
+          }
+        }
+      }
+    },
+    "Offset %@ ms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuste %@ ms"
+          }
+        }
+      }
+    },
+    "Open %@ and play a song. This screen follows along." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o %@ e toque uma música. Esta tela acompanha."
+          }
+        }
+      }
+    },
+    "Open Settings and paste your Spotify Client ID before signing in." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra os Ajustes e cole o Client ID do Spotify antes de entrar."
+          }
+        }
+      }
+    },
+    "Paste the Client ID" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole o Client ID"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado"
+          }
+        }
+      }
+    },
+    "Play a song in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque uma música no %@"
+          }
+        }
+      }
+    },
+    "Play a song in %@, then start the CarPlay session." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque uma música no %@ e depois inicie a sessão do CarPlay."
+          }
+        }
+      }
+    },
+    "Playing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocando"
+          }
+        }
+      }
+    },
+    "Register this exact redirect URI in the Spotify dashboard: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registre exatamente este Redirect URI no painel do Spotify: %@"
+          }
+        }
+      }
+    },
+    "Save lyrics of downloaded songs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar letras das músicas baixadas"
+          }
+        }
+      }
+    },
+    "Saving new songs: %lld of %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvando músicas novas: %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Session ended" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão encerrada"
+          }
+        }
+      }
+    },
+    "Session stopped. Start it again before you drive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão parada. Inicie de novo antes de dirigir."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "Sign in to %@ first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro, entre no %@."
+          }
+        }
+      }
+    },
+    "Sign in to %@ to see lyrics." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre no %@ para ver as letras."
+          }
+        }
+      }
+    },
+    "Sign in to Spotify again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre no Spotify de novo."
+          }
+        }
+      }
+    },
+    "Sign in with %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrar com o %@"
+          }
+        }
+      }
+    },
+    "Sign out of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair do %@"
+          }
+        }
+      }
+    },
+    "Signing in…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrando…"
+          }
+        }
+      }
+    },
+    "Spotify asked the app to slow down. Waiting, then trying again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Spotify pediu para o app ir mais devagar. O app vai esperar e tentar de novo."
+          }
+        }
+      }
+    },
+    "Spotify developer app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App de desenvolvedor do Spotify"
+          }
+        }
+      }
+    },
+    "Spotify did not return a refresh token." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Spotify não enviou o token de renovação."
+          }
+        }
+      }
+    },
+    "Spotify refused this request. The developer-app owner needs Spotify Premium, and this account must be the owner or on that app’s allowlist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Spotify recusou este pedido. O dono do app de desenvolvedor precisa do Spotify Premium, e esta conta precisa ser a do dono ou estar na lista de permissões do app."
+          }
+        }
+      }
+    },
+    "Spotify request failed (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido ao Spotify falhou (%lld)."
+          }
+        }
+      }
+    },
+    "Spotify returned an unexpected sign-in response." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Spotify enviou uma resposta de login inesperada."
+          }
+        }
+      }
+    },
+    "Spotify sign-in could not be verified. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o login do Spotify. Tente de novo."
+          }
+        }
+      }
+    },
+    "Spotify sign-in expired. Sign in again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login do Spotify expirou. Entre de novo."
+          }
+        }
+      }
+    },
+    "Spotify sign-in failed: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login do Spotify falhou: %@"
+          }
+        }
+      }
+    },
+    "Spotify sign-in was cancelled." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login do Spotify foi cancelado."
+          }
+        }
+      }
+    },
+    "Spotify token request failed (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido de token ao Spotify falhou (%lld)."
+          }
+        }
+      }
+    },
+    "Spotify’s request quota is used up for now. Lyrics will resume after the wait Spotify asked for." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O limite de pedidos do Spotify acabou por enquanto. As letras voltam depois da espera que o Spotify pediu."
+          }
+        }
+      }
+    },
+    "Start %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o %@"
+          }
+        }
+      }
+    },
+    "Start CarPlay lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar letra no CarPlay"
+          }
+        }
+      }
+    },
+    "Start a session on iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie uma sessão no iPhone"
+          }
+        }
+      }
+    },
+    "Start this before you drive so lyrics can appear on CarPlay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie antes de dirigir para a letra aparecer no CarPlay."
+          }
+        }
+      }
+    },
+    "Stop CarPlay lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar letra no CarPlay"
+          }
+        }
+      }
+    },
+    "Stopped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado"
+          }
+        }
+      }
+    },
+    "Synced lyrics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra sincronizada"
+          }
+        }
+      }
+    },
+    "The app will keep trying while this song plays." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app continua tentando enquanto a música toca."
+          }
+        }
+      }
+    },
+    "The font is San Francisco, Apple's system font. Smaller text shows more lines of the song at once. A line too long for the card is shown smaller than the size you pick." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fonte é a San Francisco, a fonte do sistema da Apple. Um texto menor mostra mais versos de uma vez. Um verso longo demais para o cartão aparece menor que o tamanho escolhido."
+          }
+        }
+      }
+    },
+    "The lyrics service asked the app to wait before requesting more songs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço de letras pediu para o app esperar antes de buscar mais músicas."
+          }
+        }
+      }
+    },
+    "These lyrics are not timed, so they cannot follow the song on CarPlay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta letra não tem marcação de tempo, então não consegue acompanhar a música no CarPlay."
+          }
+        }
+      }
+    },
+    "This app does not appear as a CarPlay audio app. After you start a session, the Live Activity shows on the CarPlay Dashboard. You can also add the Lyricars widget in Settings → General → CarPlay → your car → Widgets." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app não aparece como app de áudio no CarPlay. Depois que você inicia uma sessão, a Atividade ao Vivo aparece no Painel do CarPlay. Você também pode adicionar o widget do Lyricars em Ajustes → Geral → CarPlay → seu carro → Widgets."
+          }
+        }
+      }
+    },
+    "This song: %@ ms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta música: %@ ms"
+          }
+        }
+      }
+    },
+    "This track is marked as instrumental." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta faixa está marcada como instrumental."
+          }
+        }
+      }
+    },
+    "Timing may be off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tempo pode estar errado"
+          }
+        }
+      }
+    },
+    "Turn on Live Activities for Lyricars in iPhone Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative as Atividades ao Vivo do Lyricars nos Ajustes do iPhone."
+          }
+        }
+      }
+    },
+    "Use the default (%@ ms)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o padrão (%@ ms)"
+          }
+        }
+      }
+    },
+    "Used for every song that does not have its own timing. To change only one song, tap the flag above its lyrics while it plays. If lyrics show up too early, raise the offset. If they show up late, lower it. Car Bluetooth and wireless CarPlay can add a short delay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale para todas as músicas sem ajuste próprio. Para mudar só uma música, toque na bandeirinha acima da letra enquanto ela toca. Se a letra aparece cedo demais, aumente o ajuste. Se aparece atrasada, diminua. O Bluetooth do carro e o CarPlay sem fio podem causar um pequeno atraso."
+          }
+        }
+      }
+    },
+    "Waiting for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando o %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

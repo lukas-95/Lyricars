@@ -138,17 +138,17 @@ private struct OfflineLyricsSection: View {
     private var result: String {
         switch saver.state {
         case .idle:
-            return "Not checked since the app opened"
+            return String(localized: "Not checked since the app opened")
         case .saving(_, total: 0):
-            return "Looking for new songs…"
+            return String(localized: "Looking for new songs…")
         case .saving(let done, let total):
-            return "Saving new songs: \(done) of \(total)"
+            return String(localized: "Saving new songs: \(done) of \(total)")
         case .finished(_, _, total: 0):
-            return "No downloaded songs found in the Music app"
+            return String(localized: "No downloaded songs found in the Music app")
         case .finished(added: 0, let timed, let total):
-            return "No new lyrics. \(timed) of \(total) songs have timed lyrics."
+            return String(localized: "No new lyrics. \(timed) of \(total) songs have timed lyrics.")
         case .finished(let added, let timed, let total):
-            return "\(added) new saved. \(timed) of \(total) songs have timed lyrics."
+            return String(localized: "New lyrics saved: \(added). \(timed) of \(total) songs have timed lyrics.")
         case .failed(let message):
             return message
         }
@@ -163,7 +163,7 @@ private struct OfflineLyricsSection: View {
         }
     }
 
-    private let note = "For trips without internet. Download the songs in the Music app first, and keep Lyricars open until the check ends. The lyrics of songs you play are always saved."
+    private let note: LocalizedStringKey = "For trips without internet. Download the songs in the Music app first, and keep Lyricars open until the check ends. The lyrics of songs you play are always saved."
 }
 
 /// A bar with one dot per font size. Tap a dot or its number to jump to it, or drag along the bar.

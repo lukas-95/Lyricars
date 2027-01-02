@@ -109,7 +109,7 @@ final class OfflineLyricsSaver: ObservableObject {
                 if Task.isCancelled { break }
                 failuresInARow += 1
                 if failuresInARow == 3 {
-                    state = .failed("Could not reach the lyrics service. Songs saved so far are kept. Check the internet and try again.")
+                    state = .failed(String(localized: "Could not reach the lyrics service. Songs saved so far are kept. Check the internet and try again."))
                     return
                 }
             }

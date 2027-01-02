@@ -7,7 +7,7 @@ enum AppleMusicError: ServiceError {
     var endsSignIn: Bool { true }
 
     var errorDescription: String? {
-        "Allow Lyricars to use Apple Music in iPhone Settings → Apps → Lyricars → Media & Apple Music."
+        String(localized: "Allow Lyricars to use Apple Music in iPhone Settings → Apps → Lyricars → Media & Apple Music.")
     }
 }
 
