@@ -36,7 +36,7 @@ struct CarPlayLyricsApp: App {
         }
         #endif
         Task.detached(priority: .background) { LyricsCache.tidy() }
-        return LyricsSessionController(connector: AppleMusicConnector(), lyricsClient: LRCLIBClient())
+        return LyricsSessionController(connector: AppleMusicConnector(), lyricsClient: LRCLIBClient(fallback: LRCMuxClient()))
     }
 }
 

@@ -21,11 +21,22 @@ extension LRCLIBError: ServiceError {
     }
 }
 
+/// A second place to look, used only for songs that LRCLIB does not have.
+protocol LyricsFallback {
+    func record(for track: NowPlayingTrack) async throws -> LRCLIBRecord?
+}
+
 final class LRCLIBClient: LyricsProviding {
+    private let fallback: LyricsFallback?
+
+    init(fallback: LyricsFallback? = nil) {
+        self.fallback = fallback
+    }
+
     /// A song without lyrics counts as new again after a week, because someone may have added them.
     private static let missLifetime: TimeInterval = 7 * 86_400
     /// Raise this when the search improves, so that songs it missed are looked up again.
-    private static let searchVersion = 2
+    private static let searchVersion = 3
 
     func savedAvailability(for track: NowPlayingTrack) -> LyricsAvailability? {
         guard let cached = LyricsCache.load(trackID: track.id) else { return nil }
@@ -56,6 +67,16 @@ final class LRCLIBClient: LyricsProviding {
 
         if let record = try await searchByTitle(track) {
             return store(record, trackID: track.id)
+        }
+
+        do {
+            if let record = try await fallback?.record(for: track) {
+                return store(record, trackID: track.id)
+            }
+        } catch {
+            try Task.checkCancellation()
+            // The second place did not answer, so the song may still be there. Do not save a miss.
+            return FetchedLyrics(availability: .missing, syncedLines: [], plainLines: [])
         }
 
         // Only `savedAvailability` uses this, so that checking for new songs skips this one.
@@ -117,20 +138,8 @@ final class LRCLIBClient: LyricsProviding {
     /// This last search ignores text in brackets and asks for only one artist in common,
     /// so the length has to be almost the same.
     private func searchByTitle(_ track: NowPlayingTrack) async throws -> LRCLIBRecord? {
-        let name = SongName.withoutBrackets(track.name)
-        let title = SongName.key(name)
-        let artists = Set(SongName.artists(track.artist).map(SongName.key)).subtracting([""])
-        guard !title.isEmpty, !artists.isEmpty else { return nil }
-
-        let matches = try await search(name: name, artist: nil).filter { record in
-            guard let recordName = record.trackName,
-                  let recordArtist = record.artistName,
-                  let duration = record.duration
-            else { return false }
-            return SongName.key(SongName.withoutBrackets(recordName)) == title
-                && !artists.isDisjoint(with: SongName.artists(recordArtist).map(SongName.key))
-                && abs(duration - Double(track.durationMs) / 1000) <= 1
-        }
+        let matches = try await search(name: SongName.withoutBrackets(track.name), artist: nil)
+            .filter { $0.isSameSong(as: track) }
         return best(matches, for: track)
     }
 
@@ -284,7 +293,7 @@ enum SongName {
     }
 }
 
-private struct LRCLIBRecord: Decodable {
+struct LRCLIBRecord: Decodable {
     var id: Int?
     var trackName: String?
     var artistName: String?
@@ -293,4 +302,15 @@ private struct LRCLIBRecord: Decodable {
     var instrumental: Bool?
     var plainLyrics: String?
     var syncedLyrics: String?
+
+    /// The same title without brackets, one artist in common and almost the same length.
+    func isSameSong(as track: NowPlayingTrack) -> Bool {
+        guard let trackName, let artistName, let duration else { return false }
+        let title = SongName.key(SongName.withoutBrackets(track.name))
+        let artists = Set(SongName.artists(track.artist).map(SongName.key)).subtracting([""])
+        return !title.isEmpty
+            && SongName.key(SongName.withoutBrackets(trackName)) == title
+            && !artists.isDisjoint(with: SongName.artists(artistName).map(SongName.key))
+            && abs(duration - Double(track.durationMs) / 1000) <= 1
+    }
 }

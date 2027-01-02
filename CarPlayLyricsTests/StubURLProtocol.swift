@@ -14,7 +14,7 @@ final class StubURLProtocol: URLProtocol {
         }
     }
 
-    private static let hosts: Set<String> = ["accounts.spotify.com", "api.spotify.com", "lrclib.net"]
+    private static let hosts: Set<String> = ["accounts.spotify.com", "api.spotify.com", "lrclib.net", "api.lrcmux.dev"]
     private static let lock = NSLock()
     private static var handler: ((URLRequest) -> Response?)?
     private static var recorded: [URLRequest] = []
