@@ -31,6 +31,18 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("CarPlay text size") {
+                    Picker("CarPlay text size", selection: $session.textSize) {
+                        Text("Small").tag(LyricTextSize.small)
+                        Text("Medium").tag(LyricTextSize.medium)
+                        Text("Large").tag(LyricTextSize.large)
+                    }
+                    .pickerStyle(.segmented)
+                    Text("Changes the lyrics on the CarPlay Dashboard right away. Long lines shrink to fit.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Lyric timing") {
                     Stepper(value: $session.lyricOffsetMs, in: -2000...2000, step: 100) {
                         Text("Offset \(session.lyricOffsetMs) ms")

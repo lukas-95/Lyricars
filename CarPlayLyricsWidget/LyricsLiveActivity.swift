@@ -98,10 +98,10 @@ struct LiveActivityLockScreenView: View {
     private var carPlayBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(state.currentLine)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: state.textSize.points, weight: .bold))
                 .foregroundStyle(.white.opacity(state.isPlaying ? 1 : 0.6))
                 .lineLimit(3)
-                .minimumScaleFactor(0.4)
+                .minimumScaleFactor(13 / state.textSize.points)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             if state.status == "Paused" {
                 Label("Paused", systemImage: "pause.fill")

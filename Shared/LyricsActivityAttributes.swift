@@ -1,6 +1,21 @@
 import ActivityKit
 import Foundation
 
+/// How big the current line is on the CarPlay Dashboard.
+enum LyricTextSize: String, Codable, CaseIterable {
+    case small
+    case medium
+    case large
+
+    var points: Double {
+        switch self {
+        case .small: return 18
+        case .medium: return 24
+        case .large: return 34
+        }
+    }
+}
+
 struct LyricsActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var trackName: String
@@ -9,6 +24,8 @@ struct LyricsActivityAttributes: ActivityAttributes {
         var nextLine: String
         var isPlaying: Bool
         var status: String
+        /// Sent with each update, because the widget cannot read the app's settings without an App Group.
+        var textSize: LyricTextSize = .medium
     }
 
     var sessionName: String
