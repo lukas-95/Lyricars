@@ -25,10 +25,17 @@ final class LyricsSessionController: ObservableObject {
     @Published private(set) var isLocationRefused = false
     @Published var clientID: String = SettingsStore.clientID
     @Published var redirectURI: String = SettingsStore.redirectURI
+    /// Used for every song without its own timing.
     @Published var lyricOffsetMs: Int = SettingsStore.lyricOffsetMs
+    @Published private var songOffsetsMs = SettingsStore.songOffsetsMs {
+        didSet { SettingsStore.songOffsetsMs = songOffsetsMs }
+    }
+    @Published private var timingMayBeOff = false
     @Published var textSize: Int = SettingsStore.textSize {
         didSet { SettingsStore.textSize = textSize }
     }
+
+    let offlineSaver: OfflineLyricsSaver
 
     private let connector: MusicConnector
     private let lyricsClient: LyricsProviding
@@ -48,6 +55,7 @@ final class LyricsSessionController: ObservableObject {
     init(connector: MusicConnector, lyricsClient: LyricsProviding) {
         self.connector = connector
         self.lyricsClient = lyricsClient
+        offlineSaver = OfflineLyricsSaver(connector: connector, lyrics: lyricsClient)
         isSignedIn = connector.isSignedIn
         statusMessage = isSignedIn ? readyMessage : signedOutMessage
         liveActivity.endLeftovers()
@@ -56,17 +64,32 @@ final class LyricsSessionController: ObservableObject {
         }
     }
 
+    /// The timing set for the current song only, which replaces the default.
+    var songOffsetMs: Int? {
+        get { track.flatMap { songOffsetsMs[$0.id] } }
+        set {
+            guard let track else { return }
+            songOffsetsMs[track.id] = newValue
+            updatePosition(at: Date())
+        }
+    }
+
+    var currentOffsetMs: Int { songOffsetMs ?? lyricOffsetMs }
+
+    /// The app cannot hear the singing. It only knows that the lyrics came from a slightly different entry.
+    var showsTimingWarning: Bool { timingMayBeOff && songOffsetMs == nil }
+
     /// The connected player's name, for on-screen text.
     var playerName: String { connector.name }
 
     var needsClientID: Bool { connector.needsClientID }
 
     private var readyMessage: String {
-        "Play a song in \(playerName), then start the CarPlay session."
+        String(localized: "Play a song in \(playerName), then start the CarPlay session.")
     }
 
     private var signedOutMessage: String {
-        "Sign in to \(playerName) to see lyrics."
+        String(localized: "Sign in to \(playerName) to see lyrics.")
     }
 
     func saveSettings() {
@@ -103,11 +126,11 @@ final class LyricsSessionController: ObservableObject {
     func startSession() async {
         errorMessage = nil
         guard isSignedIn else {
-            errorMessage = "Sign in to \(playerName) first."
+            errorMessage = String(localized: "Sign in to \(playerName) first.")
             return
         }
         guard ActivityAuthorization.areEnabled else {
-            errorMessage = "Turn on Live Activities for Lyricars in iPhone Settings."
+            errorMessage = String(localized: "Turn on Live Activities for Lyricars in iPhone Settings.")
             return
         }
 
@@ -117,7 +140,7 @@ final class LyricsSessionController: ObservableObject {
         do {
             try await liveActivity.start(state: currentActivityState())
         } catch {
-            errorMessage = "Could not start the Live Activity: \(error.localizedDescription)"
+            errorMessage = String(localized: "Could not start the Live Activity: \(error.localizedDescription)")
         }
         // After the Live Activity, which has to start before the permission question covers the app.
         locationKeeper.start()
@@ -136,7 +159,7 @@ final class LyricsSessionController: ObservableObject {
         await liveActivity.end()
         SharedLyricsStore.save(.idle)
         statusMessage = isSignedIn
-            ? "Session stopped. Start it again before you drive."
+            ? String(localized: "Session stopped. Start it again before you drive.")
             : signedOutMessage
         if isSignedIn {
             startLoops(includeLiveActivity: false)
@@ -154,6 +177,7 @@ final class LyricsSessionController: ObservableObject {
     func handleScene(active: Bool) {
         if active {
             guard isSignedIn else { return }
+            offlineSaver.refreshIfDue()
             if isSessionActive {
                 Task { await refreshOnce() }
             } else {
@@ -244,7 +268,7 @@ final class LyricsSessionController: ObservableObject {
             clock = nil
             clearLyrics()
             position = .empty
-            statusMessage = "Nothing is playing on \(playerName)."
+            statusMessage = String(localized: "Nothing is playing on \(playerName).")
             return
         }
 
@@ -253,15 +277,15 @@ final class LyricsSessionController: ObservableObject {
             durationMs: playing.durationMs,
             isPlaying: playing.isPlaying,
             capturedAt: Date(),
-            lyricOffsetMs: lyricOffsetMs
+            lyricOffsetMs: currentOffsetMs
         )
 
         if previousID != playing.id {
             clearLyrics()
             updatePosition(at: Date())
-            statusMessage = playing.isPlaying ? "Loading lyrics…" : "Paused"
+            statusMessage = playing.isPlaying ? String(localized: "Loading lyrics…") : String(localized: "Paused")
         } else if !playing.isPlaying {
-            statusMessage = "Paused"
+            statusMessage = String(localized: "Paused")
         } else if wasPaused {
             statusMessage = playingStatus
         }
@@ -270,14 +294,14 @@ final class LyricsSessionController: ObservableObject {
     /// What to say about the current track's lyrics while it plays.
     private var playingStatus: String {
         switch lookup {
-        case .loading: return "Loading lyrics…"
-        case .failed: return "Could not load lyrics"
+        case .loading: return String(localized: "Loading lyrics…")
+        case .failed: return String(localized: "Could not load lyrics")
         case .loaded:
             switch availability {
-            case .synced: return "Synced lyrics"
-            case .plainOnly: return "No synced lyrics"
-            case .instrumental: return "Instrumental"
-            case .missing: return "No lyrics found"
+            case .synced: return String(localized: "Synced lyrics")
+            case .plainOnly: return String(localized: "No synced lyrics")
+            case .instrumental: return String(localized: "Instrumental")
+            case .missing: return String(localized: "No lyrics found")
             }
         }
     }
@@ -287,6 +311,7 @@ final class LyricsSessionController: ObservableObject {
         syncedLines = []
         plainLines = []
         availability = .missing
+        timingMayBeOff = false
         lookup = .loading
         loadedTrackID = nil
         lyricsErrorMessage = nil
@@ -304,11 +329,12 @@ final class LyricsSessionController: ObservableObject {
             availability = fetched.availability
             syncedLines = fetched.syncedLines
             plainLines = fetched.plainLines
+            timingMayBeOff = fetched.timingMayBeOff
             loadedTrackID = track.id
             lookup = .loaded
             lyricsErrorMessage = nil
             errorMessage = nil
-            statusMessage = availability == .synced && !track.isPlaying ? "Paused" : playingStatus
+            statusMessage = availability == .synced && !track.isPlaying ? String(localized: "Paused") : playingStatus
         } catch {
             if let retryAfter = (error as? ServiceError)?.retryAfter {
                 pauseUntil = Date().addingTimeInterval(retryAfter)
@@ -320,7 +346,7 @@ final class LyricsSessionController: ObservableObject {
             lookup = .failed
             lyricsErrorMessage = error.localizedDescription
             errorMessage = lyricsErrorMessage
-            statusMessage = track.isPlaying ? "Could not load lyrics" : "Paused"
+            statusMessage = track.isPlaying ? String(localized: "Could not load lyrics") : String(localized: "Paused")
         }
     }
 
@@ -330,7 +356,7 @@ final class LyricsSessionController: ObservableObject {
             return
         }
         var liveClock = clock
-        liveClock.lyricOffsetMs = lyricOffsetMs
+        liveClock.lyricOffsetMs = currentOffsetMs
         let progress = liveClock.estimatedProgressMs(at: date)
 
         switch availability {
@@ -339,11 +365,11 @@ final class LyricsSessionController: ObservableObject {
         case .plainOnly:
             position = LyricPosition(
                 currentIndex: nil,
-                currentLine: "No synced lyrics",
+                currentLine: String(localized: "No synced lyrics"),
                 nextLine: plainLines.first ?? ""
             )
         case .instrumental:
-            position = LyricPosition(currentIndex: nil, currentLine: "Instrumental", nextLine: "")
+            position = LyricPosition(currentIndex: nil, currentLine: String(localized: "Instrumental"), nextLine: "")
         case .missing:
             if track != nil {
                 position = LyricPosition(currentIndex: nil, currentLine: missingLyricsText, nextLine: "")
@@ -355,9 +381,9 @@ final class LyricsSessionController: ObservableObject {
 
     private var missingLyricsText: String {
         switch lookup {
-        case .loading: return "Loading lyrics…"
-        case .loaded: return "No lyrics found"
-        case .failed: return "Could not load lyrics"
+        case .loading: return String(localized: "Loading lyrics…")
+        case .loaded: return String(localized: "No lyrics found")
+        case .failed: return String(localized: "Could not load lyrics")
         }
     }
 
@@ -365,8 +391,8 @@ final class LyricsSessionController: ObservableObject {
         let current: String
         let next: String
         if track == nil {
-            current = "Nothing playing"
-            next = "Start \(playerName)"
+            current = String(localized: "Nothing playing")
+            next = String(localized: "Start \(playerName)")
         } else if availability == .synced {
             current = position.currentLine.isEmpty ? (position.nextLine.isEmpty ? "…" : position.nextLine) : position.currentLine
             next = position.currentLine.isEmpty ? "" : position.nextLine
@@ -377,7 +403,7 @@ final class LyricsSessionController: ObservableObject {
 
         let status: String
         if let track, !track.isPlaying {
-            status = "Paused"
+            status = String(localized: "Paused")
         } else {
             status = statusMessage
         }
@@ -389,6 +415,7 @@ final class LyricsSessionController: ObservableObject {
             nextLine: next,
             isPlaying: track?.isPlaying ?? false,
             status: status,
+            isPaused: track?.isPlaying == false,
             textSize: textSize,
             upcomingLines: track != nil && availability == .synced
                 ? LyricSync.upcomingLines(

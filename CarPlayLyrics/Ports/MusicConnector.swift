@@ -26,14 +26,22 @@ protocol MusicConnector {
     /// Whether the person has to enter a Client ID in Settings before signing in.
     var needsClientID: Bool { get }
 
+    /// Whether `downloadedSongs()` works with this player.
+    var canListDownloads: Bool { get }
+
     func signIn() async throws
     func signOut()
 
     /// Returns `nil` when nothing is playing.
     func currentlyPlaying() async throws -> NowPlayingTrack?
+
+    /// The songs that play without internet. Their IDs must match those of `currentlyPlaying()`.
+    func downloadedSongs() async -> [NowPlayingTrack]
 }
 
 extension MusicConnector {
     var pollInterval: TimeInterval? { nil }
     var needsClientID: Bool { false }
+    var canListDownloads: Bool { false }
+    func downloadedSongs() async -> [NowPlayingTrack] { [] }
 }

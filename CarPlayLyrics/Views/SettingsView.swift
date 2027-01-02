@@ -40,11 +40,15 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Section("Lyric timing") {
+                if session.isSignedIn, session.offlineSaver.isAvailable {
+                    OfflineLyricsSection(saver: session.offlineSaver)
+                }
+
+                Section("Default lyric timing") {
                     Stepper(value: $session.lyricOffsetMs, in: -2000...2000, step: 100) {
-                        Text("Offset \(session.lyricOffsetMs) ms")
+                        Text("Offset \(String(session.lyricOffsetMs)) ms")
                     }
-                    Text("If lyrics show up too early, raise the offset. If they show up late, lower it. Car Bluetooth and wireless CarPlay can add a short delay.")
+                    Text("Used for every song that does not have its own timing. To change only one song, tap the flag above its lyrics while it plays. If lyrics show up too early, raise the offset. If they show up late, lower it. Car Bluetooth and wireless CarPlay can add a short delay.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -82,6 +86,84 @@ struct SettingsView: View {
         }
         .preferredColorScheme(.dark)
     }
+}
+
+private struct OfflineLyricsSection: View {
+    @ObservedObject var saver: OfflineLyricsSaver
+    @State private var savedBytes = 0
+    @State private var askToDelete = false
+
+    var body: some View {
+        Section("Offline lyrics") {
+            Toggle("Save lyrics of downloaded songs", isOn: $saver.isOn)
+            // These rows stay in place during a check, so the screen does not jump.
+            if saver.isOn {
+                Button {
+                    saver.start()
+                } label: {
+                    HStack {
+                        Text("Check for new songs")
+                        Spacer()
+                        ProgressView().opacity(isSaving ? 1 : 0)
+                    }
+                }
+                .disabled(isSaving)
+                Label(result, systemImage: resultIcon)
+                    .lineLimit(2, reservesSpace: true)
+            }
+            if savedBytes > 0 {
+                Button("Delete saved lyrics (\(Int64(savedBytes).formatted(.byteCount(style: .file))))", role: .destructive) {
+                    askToDelete = true
+                }
+                .confirmationDialog("Delete all saved lyrics?", isPresented: $askToDelete, titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) {
+                        saver.deleteAll()
+                        savedBytes = LyricsCache.sizeInBytes()
+                    }
+                }
+            }
+            Text(note)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear { savedBytes = LyricsCache.sizeInBytes() }
+        .onChange(of: isSaving) { savedBytes = LyricsCache.sizeInBytes() }
+    }
+
+    private var isSaving: Bool {
+        if case .saving = saver.state { return true }
+        return false
+    }
+
+    private var result: String {
+        switch saver.state {
+        case .idle:
+            return String(localized: "Not checked since the app opened")
+        case .saving(_, total: 0):
+            return String(localized: "Looking for new songs…")
+        case .saving(let done, let total):
+            return String(localized: "Saving new songs: \(done) of \(total)")
+        case .finished(_, _, total: 0):
+            return String(localized: "No downloaded songs found in the Music app")
+        case .finished(added: 0, let timed, let total):
+            return String(localized: "No new lyrics. \(timed) of \(total) songs have timed lyrics.")
+        case .finished(let added, let timed, let total):
+            return String(localized: "New lyrics saved: \(added). \(timed) of \(total) songs have timed lyrics.")
+        case .failed(let message):
+            return message
+        }
+    }
+
+    private var resultIcon: String {
+        switch saver.state {
+        case .idle: return "clock"
+        case .saving: return "arrow.down.circle"
+        case .finished: return "checkmark.circle.fill"
+        case .failed: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    private let note: LocalizedStringKey = "For trips without internet. Download the songs in the Music app first, and keep Lyricars open until the check ends. The lyrics of songs you play are always saved."
 }
 
 /// A bar with one dot per font size. Tap a dot or its number to jump to it, or drag along the bar.

@@ -73,7 +73,7 @@ struct LiveActivityLockScreenView: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .lineLimit(1)
                 Spacer()
-                Text(state.isPlaying ? state.artistName : "Paused")
+                Text(state.isPlaying ? state.artistName : String(localized: "Paused"))
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.55))
                     .lineLimit(1)
@@ -106,7 +106,7 @@ struct LiveActivityLockScreenView: View {
                 shrunkCurrentLine
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            if state.status == "Paused" {
+            if state.isPaused {
                 Label("Paused", systemImage: "pause.fill")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))

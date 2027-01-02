@@ -19,17 +19,17 @@ enum SpotifyAuthError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingClientID:
-            return "Add your Spotify Client ID in Settings first."
+            return String(localized: "Add your Spotify Client ID in Settings first.")
         case .cancelled:
-            return "Spotify sign-in was cancelled."
+            return String(localized: "Spotify sign-in was cancelled.")
         case .invalidCallback:
-            return "Spotify returned an unexpected sign-in response."
+            return String(localized: "Spotify returned an unexpected sign-in response.")
         case .stateMismatch:
-            return "Spotify sign-in could not be verified. Try again."
+            return String(localized: "Spotify sign-in could not be verified. Try again.")
         case .tokenExchange(let message):
             return message
         case .needsSignIn:
-            return "Sign in to Spotify again."
+            return String(localized: "Sign in to Spotify again.")
         }
     }
 }
@@ -72,7 +72,7 @@ final class SpotifyAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         let callback = try await startSession(url: authorizeURL, scheme: scheme)
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         if let error = items.first(where: { $0.name == "error" })?.value {
-            throw SpotifyAuthError.tokenExchange("Spotify sign-in failed: \(error)")
+            throw SpotifyAuthError.tokenExchange(String(localized: "Spotify sign-in failed: \(error)"))
         }
         guard items.first(where: { $0.name == "state" })?.value == state else {
             throw SpotifyAuthError.stateMismatch
@@ -141,7 +141,7 @@ final class SpotifyAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
             session.prefersEphemeralWebBrowserSession = false
             self.session = session
             if !session.start() {
-                continuation.resume(throwing: SpotifyAuthError.tokenExchange("Could not open the Spotify sign-in page."))
+                continuation.resume(throwing: SpotifyAuthError.tokenExchange(String(localized: "Could not open the Spotify sign-in page.")))
             }
         }
     }
@@ -192,13 +192,13 @@ final class SpotifyAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         else {
             let message = (json?["error_description"] as? String)
                 ?? (json?["error"] as? String)
-                ?? "Spotify token request failed (\(status))."
+                ?? String(localized: "Spotify token request failed (\(status)).")
             throw SpotifyAuthError.tokenExchange(message)
         }
 
         let refresh = (json?["refresh_token"] as? String) ?? existingRefreshToken
         guard let refresh, !refresh.isEmpty else {
-            throw SpotifyAuthError.tokenExchange("Spotify did not return a refresh token.")
+            throw SpotifyAuthError.tokenExchange(String(localized: "Spotify did not return a refresh token."))
         }
 
         return SpotifyTokens(

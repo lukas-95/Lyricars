@@ -106,7 +106,9 @@ With Spotify, first open **Settings**, paste the Client ID, leave the redirect U
 
 To change how big the lyrics are on CarPlay, open **Settings** in the app and tap or drag to a font size from 10 to 26 points. Smaller text shows more lines of the song at once.
 
-If lyrics are early or late, open Settings and change the offset by 100 ms at a time. Raise it if lines appear too early.
+The app is in English and Brazilian Portuguese, and follows the language of the iPhone. To use the other one, open **iPhone Settings → Apps → Lyricars → Language**. The texts are in `Shared/Localizable.xcstrings`. Add every new text there.
+
+If the lyrics of one song are early or late, tap the small flag above them while the song plays, then tap **Earlier** or **Later**. The app remembers this for that song. An orange flag with "Timing may be off" means the lyrics came from an entry with another version name or length. If most songs are off, change the default in Settings. A song with its own timing ignores the default.
 
 ## 5. Show the lyrics on CarPlay
 
@@ -144,7 +146,9 @@ Reinstalling before day 7 does not always start a fresh 7 days from the new inst
 - CarPlay itself is not verified from this Mac build. The Live Activity and widget are built for the iOS 26 CarPlay surfaces, but the car screen, wireless delay, and Dashboard layout need a real iPhone and a real CarPlay connection.
 - Songs in the Music app without a title, and songs shared from another device, cannot be read.
 - Spotify login, currently-playing updates, and token refresh need your Client ID and your Spotify account. Those calls were not exercised here.
-- LRCLIB is a free community lyrics database. Some songs have no lyrics, some have only untimed lyrics, and a radio edit can match the wrong version. Untimed lyrics show on the phone with a clear “No synced lyrics” state and do not pretend to follow the song.
+- When LRCLIB does not have a song, the app asks [LRCMux](https://lrcmux.dev), an unofficial free service that searches several lyrics sites. It gets the song title, main artist and length. It may stop working at any time. To leave it out, use `LRCLIBClient()` without `fallback:` in `CarPlayLyrics/CarPlayLyricsApp.swift`.
+- Without internet, only saved lyrics show. Songs you play are saved, and turning on **Settings → Save lyrics of downloaded songs** saves the rest before a trip. It is off at first. The app keeps lyrics for the 5,000 songs used most recently.
+- LRCLIB is a free community lyrics database. If the full song name finds nothing, the app searches again without guest artists, and accepts only the same title, main artist and length. Some songs have no lyrics, some have only untimed lyrics, and a radio edit can match the wrong version. Untimed lyrics show on the phone with a clear “No synced lyrics” state and do not pretend to follow the song.
 - Without location access, lyrics can freeze while another app is open on the iPhone.
 - The silent audio session is part of what keeps updates alive while the phone is locked. If iOS stops that audio, lyric updates stop until you open the app again. A phone call or another audio interruption can pause it; the app tries to start the silent loop again when the interruption ends.
 - A Live Activity can stay active for up to 8 hours. If a drive runs longer, open the app and start the session again.

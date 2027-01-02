@@ -33,10 +33,10 @@ final class LiveActivityController {
         let finalState = lastState ?? LyricsActivityAttributes.ContentState(
             trackName: "Lyricars",
             artistName: "",
-            currentLine: "Session ended",
+            currentLine: String(localized: "Session ended"),
             nextLine: "",
             isPlaying: false,
-            status: "Stopped"
+            status: String(localized: "Stopped")
         )
         await activity.end(
             ActivityContent(state: finalState, staleDate: nil),

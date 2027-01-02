@@ -7,7 +7,7 @@ enum AppleMusicError: ServiceError {
     var endsSignIn: Bool { true }
 
     var errorDescription: String? {
-        "Allow Lyricars to use Apple Music in iPhone Settings → Apps → Lyricars → Media & Apple Music."
+        String(localized: "Allow Lyricars to use Apple Music in iPhone Settings → Apps → Lyricars → Media & Apple Music.")
     }
 }
 
@@ -43,15 +43,37 @@ final class AppleMusicConnector: MusicConnector {
     func currentlyPlaying() async throws -> NowPlayingTrack? {
         guard MPMediaLibrary.authorizationStatus() == .authorized else { throw AppleMusicError.accessRefused }
         let player = MPMusicPlayerController.systemMusicPlayer
-        guard let item = player.nowPlayingItem, let title = item.title, !title.isEmpty else { return nil }
+        guard let item = player.nowPlayingItem else { return nil }
+        return Self.track(
+            item,
+            progressMs: Self.milliseconds(player.currentPlaybackTime),
+            isPlaying: player.playbackState == .playing
+        )
+    }
+
+    let canListDownloads = true
+
+    func downloadedSongs() async -> [NowPlayingTrack] {
+        guard MPMediaLibrary.authorizationStatus() == .authorized else { return [] }
+        // A big library takes a moment to read, so keep it off the main thread.
+        return await Task.detached {
+            let songs = MPMediaQuery.songs().items ?? []
+            return songs
+                .filter { !$0.isCloudItem }
+                .compactMap { AppleMusicConnector.track($0, progressMs: 0, isPlaying: false) }
+        }.value
+    }
+
+    nonisolated private static func track(_ item: MPMediaItem, progressMs: Int, isPlaying: Bool) -> NowPlayingTrack? {
+        guard let title = item.title, !title.isEmpty else { return nil }
         return NowPlayingTrack(
-            id: Self.trackID(storeID: item.playbackStoreID, persistentID: item.persistentID),
+            id: trackID(storeID: item.playbackStoreID, persistentID: item.persistentID),
             name: title,
             artist: item.artist ?? "",
             album: item.albumTitle ?? "",
-            durationMs: Self.milliseconds(item.playbackDuration),
-            progressMs: Self.milliseconds(player.currentPlaybackTime),
-            isPlaying: player.playbackState == .playing
+            durationMs: milliseconds(item.playbackDuration),
+            progressMs: progressMs,
+            isPlaying: isPlaying
         )
     }
 

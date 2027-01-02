@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000B1 /* DemoPlayerTests.swift */; };
 		D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000101 /* AppleMusicConnectorTests.swift */; };
+		D3A000000000000000000124 /* OfflineLyricsSaverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */; };
 		0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */; };
 		D3A0000000000000000000A2 /* DemoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000A1 /* DemoPlayer.swift */; };
 		D3A0000000000000000000F2 /* AppleMusicConnector.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A0000000000000000000F1 /* AppleMusicConnector.swift */; };
@@ -21,6 +22,8 @@
 		B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */; };
 		580F135EFA83FBFBD08AD1BB /* SessionBasicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AE123640303A1838FE3E98 /* SessionBasicsTests.swift */; };
 		D78E9B910C4268D28C82FDC6 /* LRCLIBClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F18FECD4E5E22A854B6BF5 /* LRCLIBClientTests.swift */; };
+		D3A000000000000000000134 /* LRCMuxClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000133 /* LRCMuxClientTests.swift */; };
+		D3A000000000000000000152 /* TranslationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000151 /* TranslationTests.swift */; };
 		FEB9A4631694DD690CE5A5D6 /* SpotifyAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B0BD0446A5131190D32C99 /* SpotifyAuthTests.swift */; };
 		6F9102F8DC5227BB5A4A71A4 /* SpotifyTestAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18890D3AC810E13852C13E7 /* SpotifyTestAccount.swift */; };
 		04727FD496970A6F03BA6CAD /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B2CFC87200179ABF8FD861A /* StubURLProtocol.swift */; };
@@ -35,6 +38,7 @@
 		4BC3E5CEEC7917B0D93690CF /* BackgroundAudioKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67427DF8DFBC5D6CE24CD1B3 /* BackgroundAudioKeeper.swift */; };
 		5EE20788227B41823D493950 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9934DB08EBC479721D4EBD /* RootView.swift */; };
 		62D5E3C828FC9ADCE476E6F5 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */; };
+		D3A000000000000000000122 /* OfflineLyricsSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000121 /* OfflineLyricsSaver.swift */; };
 		758853328D46B319701B3845 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70325D8E8D91620E5036436B /* SettingsView.swift */; };
 		7CC0281A6D224FEF1E12FACB /* SpotifyConfig.plist in Resources */ = {isa = PBXBuildFile; fileRef = 35394F96CF181A3DE19DFE90 /* SpotifyConfig.plist */; };
 		860DC7EB3B194416505C0AF3 /* ActivityKitAvailability.swift in Sources */ = {isa = PBXBuildFile; fileRef = F24BFB648509B89B85E0E5E2 /* ActivityKitAvailability.swift */; };
@@ -43,6 +47,7 @@
 		A267B99AA63CD41ACD9D9B6F /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6946AFD046B92EB8CC7D2BC1 /* SignInView.swift */; };
 		AEA56932461A4394D1EB84A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9A522D7852363DAA937A2BF1 /* Assets.xcassets */; };
 		AEB552F468E60446CAA5D9AE /* LRCLIBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E200EC58EBA2D5E1AF24583C /* LRCLIBClient.swift */; };
+		D3A000000000000000000132 /* LRCMuxClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000131 /* LRCMuxClient.swift */; };
 		B4E2C43781E605D88733BB84 /* LyricsSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE1FF862E874D2820024249 /* LyricsSessionController.swift */; };
 		B9AB22B7A6BD4E79B4D5F0F8 /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C1DD018FE095A524CBFAEDD /* NowPlayingView.swift */; };
 		BEAA7BF7DDB40604AD80DAE7 /* CarPlayLyricsWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1965E6A180042FFC3702E78 /* CarPlayLyricsWidgetBundle.swift */; };
@@ -55,6 +60,9 @@
 		F3CFA5314FB36F81127F29CC /* LyricsHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B827C31C874D74FC8E9D408C /* LyricsHomeWidget.swift */; };
 		F73F2CE13B04E234C9EE275F /* CarPlayLyricsWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7EA1F4D81706D9BA4582A139 /* CarPlayLyricsWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FC752727431EBF283D892801 /* PKCE.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4F75E09469D26BAF9A73C2 /* PKCE.swift */; };
+		D3A000000000000000000142 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000141 /* Localizable.xcstrings */; };
+		D3A000000000000000000143 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000141 /* Localizable.xcstrings */; };
+		D3A000000000000000000145 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D3A000000000000000000144 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +99,7 @@
 /* Begin PBXFileReference section */
 		D3A0000000000000000000B1 /* DemoPlayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayerTests.swift; sourceTree = "<group>"; };
 		D3A000000000000000000101 /* AppleMusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnectorTests.swift; sourceTree = "<group>"; };
+		D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineLyricsSaverTests.swift; sourceTree = "<group>"; };
 		089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicConnectorTests.swift; sourceTree = "<group>"; };
 		D3A0000000000000000000A1 /* DemoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayer.swift; sourceTree = "<group>"; };
 		D3A0000000000000000000F1 /* AppleMusicConnector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicConnector.swift; sourceTree = "<group>"; };
@@ -103,6 +112,8 @@
 		7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongChangeTests.swift; sourceTree = "<group>"; };
 		39AE123640303A1838FE3E98 /* SessionBasicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionBasicsTests.swift; sourceTree = "<group>"; };
 		68F18FECD4E5E22A854B6BF5 /* LRCLIBClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCLIBClientTests.swift; sourceTree = "<group>"; };
+		D3A000000000000000000133 /* LRCMuxClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCMuxClientTests.swift; sourceTree = "<group>"; };
+		D3A000000000000000000151 /* TranslationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationTests.swift; sourceTree = "<group>"; };
 		E2B0BD0446A5131190D32C99 /* SpotifyAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAuthTests.swift; sourceTree = "<group>"; };
 		F18890D3AC810E13852C13E7 /* SpotifyTestAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyTestAccount.swift; sourceTree = "<group>"; };
 		8B2CFC87200179ABF8FD861A /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
@@ -126,6 +137,7 @@
 		98EB00C4D2B07B416C4DE229 /* CarPlayLyricsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CarPlayLyricsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A522D7852363DAA937A2BF1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+		D3A000000000000000000121 /* OfflineLyricsSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineLyricsSaver.swift; sourceTree = "<group>"; };
 		A1965E6A180042FFC3702E78 /* CarPlayLyricsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayLyricsWidgetBundle.swift; sourceTree = "<group>"; };
 		A7405D7575F779025306CEDC /* LyricsCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsCache.swift; sourceTree = "<group>"; };
 		A84E47C10C52F77081AFDCF2 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
@@ -135,10 +147,13 @@
 		C5E039C7080C8089AEEB7B48 /* LRCParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCParserTests.swift; sourceTree = "<group>"; };
 		DC8128020CB16CFABB340160 /* SpotifyAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAuth.swift; sourceTree = "<group>"; };
 		E200EC58EBA2D5E1AF24583C /* LRCLIBClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCLIBClient.swift; sourceTree = "<group>"; };
+		D3A000000000000000000131 /* LRCMuxClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCMuxClient.swift; sourceTree = "<group>"; };
 		F24BFB648509B89B85E0E5E2 /* ActivityKitAvailability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityKitAvailability.swift; sourceTree = "<group>"; };
 		F63FD9EFE734A714654F222E /* CarPlayLyricsWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CarPlayLyricsWidget.entitlements; sourceTree = "<group>"; };
 		FD9934DB08EBC479721D4EBD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		FECB09436936882ADFAA13DC /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		D3A000000000000000000141 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		D3A000000000000000000144 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -191,6 +206,7 @@
 			children = (
 				F24BFB648509B89B85E0E5E2 /* ActivityKitAvailability.swift */,
 				9AEFFA530AC108346021B3C0 /* LiveActivityController.swift */,
+				D3A000000000000000000121 /* OfflineLyricsSaver.swift */,
 				6AE1FF862E874D2820024249 /* LyricsSessionController.swift */,
 			);
 			path = Session;
@@ -238,9 +254,12 @@
 				7C1D52E8A94B4F0E8D3361B2 /* SongChangeTests.swift */,
 				089ED31A8BE7A3C8A4A04458 /* MusicConnectorTests.swift */,
 				D3A000000000000000000101 /* AppleMusicConnectorTests.swift */,
+				D3A000000000000000000123 /* OfflineLyricsSaverTests.swift */,
 				D3A0000000000000000000B1 /* DemoPlayerTests.swift */,
 				39AE123640303A1838FE3E98 /* SessionBasicsTests.swift */,
 				68F18FECD4E5E22A854B6BF5 /* LRCLIBClientTests.swift */,
+				D3A000000000000000000133 /* LRCMuxClientTests.swift */,
+				D3A000000000000000000151 /* TranslationTests.swift */,
 				E2B0BD0446A5131190D32C99 /* SpotifyAuthTests.swift */,
 				F18890D3AC810E13852C13E7 /* SpotifyTestAccount.swift */,
 				8B2CFC87200179ABF8FD861A /* StubURLProtocol.swift */,
@@ -273,6 +292,7 @@
 				887B672E1AD26595318F79B7 /* CarPlayLyrics.entitlements */,
 				3411E5181EAA41BFF13E684D /* CarPlayLyricsApp.swift */,
 				36D17F182770677B6E6F2D9D /* Info.plist */,
+				D3A000000000000000000144 /* InfoPlist.xcstrings */,
 				35394F96CF181A3DE19DFE90 /* SpotifyConfig.plist */,
 				6A5910B13A0528F057E9D5AC /* Audio */,
 				D4AA8A346450D13E2523EE5A /* Lyrics */,
@@ -303,6 +323,7 @@
 			isa = PBXGroup;
 			children = (
 				E200EC58EBA2D5E1AF24583C /* LRCLIBClient.swift */,
+				D3A000000000000000000131 /* LRCMuxClient.swift */,
 			);
 			path = Lyrics;
 			sourceTree = "<group>";
@@ -311,6 +332,7 @@
 			isa = PBXGroup;
 			children = (
 				FECB09436936882ADFAA13DC /* AppConfig.swift */,
+				D3A000000000000000000141 /* Localizable.xcstrings */,
 				BDFDA195EE8FC0B5EE24CACC /* LRCParser.swift */,
 				520B39B0F9753BE439612D80 /* LyricModels.swift */,
 				114E9DA792C0A45193E0B9E5 /* LyricsActivityAttributes.swift */,
@@ -346,6 +368,7 @@
 			buildConfigurationList = E7983C7E2352AEA888E87983 /* Build configuration list for PBXNativeTarget "CarPlayLyricsWidget" */;
 			buildPhases = (
 				4A5256846BE997FF1A8CC594 /* Sources */,
+				D3A000000000000000000146 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -405,6 +428,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"pt-BR",
 			);
 			mainGroup = 2952434A923EA1AC05C27DE7;
 			minimizedProjectReferenceProxies = 1;
@@ -426,7 +450,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				AEA56932461A4394D1EB84A2 /* Assets.xcassets in Resources */,
+				D3A000000000000000000142 /* Localizable.xcstrings in Resources */,
+				D3A000000000000000000145 /* InfoPlist.xcstrings in Resources */,
 				7CC0281A6D224FEF1E12FACB /* SpotifyConfig.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D3A000000000000000000146 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D3A000000000000000000143 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,8 +478,10 @@
 				DCDD9B132FA47657EDF5D625 /* CarPlayLyricsApp.swift in Sources */,
 				1FABC003B20D98B77C598835 /* KeychainStore.swift in Sources */,
 				AEB552F468E60446CAA5D9AE /* LRCLIBClient.swift in Sources */,
+				D3A000000000000000000132 /* LRCMuxClient.swift in Sources */,
 				40817C882F6B20888CD3DD63 /* LRCParser.swift in Sources */,
 				62D5E3C828FC9ADCE476E6F5 /* LiveActivityController.swift in Sources */,
+				D3A000000000000000000122 /* OfflineLyricsSaver.swift in Sources */,
 				3F59D5961F9CFCFF6B799789 /* LyricModels.swift in Sources */,
 				C079ACE5534A061620DE546D /* LyricsActivityAttributes.swift in Sources */,
 				C00FB773BF6CE984E30DE499 /* LyricsCache.swift in Sources */,
@@ -490,9 +526,12 @@
 				B8A60F3D27C94E51A7F2490C /* SongChangeTests.swift in Sources */,
 				0CD5D645E6437E3222B8D7AB /* MusicConnectorTests.swift in Sources */,
 				D3A000000000000000000102 /* AppleMusicConnectorTests.swift in Sources */,
+				D3A000000000000000000124 /* OfflineLyricsSaverTests.swift in Sources */,
 				D3A0000000000000000000B2 /* DemoPlayerTests.swift in Sources */,
 				580F135EFA83FBFBD08AD1BB /* SessionBasicsTests.swift in Sources */,
 				D78E9B910C4268D28C82FDC6 /* LRCLIBClientTests.swift in Sources */,
+				D3A000000000000000000134 /* LRCMuxClientTests.swift in Sources */,
+				D3A000000000000000000152 /* TranslationTests.swift in Sources */,
 				FEB9A4631694DD690CE5A5D6 /* SpotifyAuthTests.swift in Sources */,
 				6F9102F8DC5227BB5A4A71A4 /* SpotifyTestAccount.swift in Sources */,
 				04727FD496970A6F03BA6CAD /* StubURLProtocol.swift in Sources */,

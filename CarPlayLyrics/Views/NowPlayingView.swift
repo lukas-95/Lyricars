@@ -6,6 +6,10 @@ struct NowPlayingView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if session.availability == .synced {
+                SongTimingBar()
+                    .id(session.track?.id)
+            }
             Divider().overlay(Color.white.opacity(0.12))
             lyrics
             controls
@@ -15,11 +19,11 @@ struct NowPlayingView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(session.track?.name ?? "Nothing playing")
+            Text(session.track?.name ?? String(localized: "Nothing playing"))
                 .font(.title2.bold())
                 .foregroundStyle(.white)
                 .lineLimit(2)
-            Text(session.track?.artist ?? "Play a song in \(session.playerName)")
+            Text(session.track?.artist ?? String(localized: "Play a song in \(session.playerName)"))
                 .font(.subheadline)
                 .foregroundStyle(Color.white.opacity(0.65))
             Text(session.statusMessage)
@@ -142,30 +146,100 @@ struct NowPlayingView: View {
 
     private var emptyTitle: String {
         switch session.availability {
-        case .instrumental: return "Instrumental"
+        case .instrumental: return String(localized: "Instrumental")
         case .missing:
-            if session.track == nil { return "Waiting for \(session.playerName)" }
+            if session.track == nil { return String(localized: "Waiting for \(session.playerName)") }
             switch session.lookup {
-            case .loading: return "Loading lyrics…"
-            case .loaded: return "No lyrics found"
-            case .failed: return "Could not load lyrics"
+            case .loading: return String(localized: "Loading lyrics…")
+            case .loaded: return String(localized: "No lyrics found")
+            case .failed: return String(localized: "Could not load lyrics")
             }
-        case .plainOnly: return "No synced lyrics"
-        case .synced: return "Waiting for \(session.playerName)"
+        case .plainOnly: return String(localized: "No synced lyrics")
+        case .synced: return String(localized: "Waiting for \(session.playerName)")
         }
     }
 
     private var emptyDetail: String {
         if session.track == nil {
-            return "Open \(session.playerName) and play a song. This screen follows along."
+            return String(localized: "Open \(session.playerName) and play a song. This screen follows along.")
         }
         if session.availability == .instrumental {
-            return "This track is marked as instrumental."
+            return String(localized: "This track is marked as instrumental.")
         }
         switch session.lookup {
-        case .loading: return "Looking for this song on LRCLIB."
-        case .loaded: return "LRCLIB does not have lyrics for this song yet."
-        case .failed: return "The app will keep trying while this song plays."
+        case .loading: return String(localized: "Looking for the lyrics of this song.")
+        case .loaded: return String(localized: "No lyrics service has this song yet.")
+        case .failed: return String(localized: "The app will keep trying while this song plays.")
         }
+    }
+}
+
+/// A small flag that opens the timing of the current song.
+private struct SongTimingBar: View {
+    @EnvironmentObject private var session: LyricsSessionController
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
+            } label: {
+                Label(title, systemImage: session.songOffsetMs != nil || session.showsTimingWarning ? "flag.fill" : "flag")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+
+            if isOpen {
+                HStack(spacing: 12) {
+                    step("Earlier", by: -100)
+                    Text(verbatim: "\(session.currentOffsetMs) ms")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                    step("Later", by: 100)
+                }
+                Text("Lyrics late? Tap Earlier. This changes only this song.")
+                    .font(.caption)
+                    .foregroundStyle(Color.white.opacity(0.55))
+                if session.songOffsetMs != nil {
+                    Button("Use the default (\(String(session.lyricOffsetMs)) ms)") {
+                        session.songOffsetMs = nil
+                    }
+                    .font(.caption.weight(.semibold))
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+    }
+
+    /// Orange only while the timing is in doubt. A song with its own timing is settled.
+    private var color: Color {
+        if session.showsTimingWarning { return .orange }
+        return session.songOffsetMs != nil ? .white : .white.opacity(0.55)
+    }
+
+    private var title: String {
+        if let offset = session.songOffsetMs { return String(localized: "This song: \(String(offset)) ms") }
+        return session.showsTimingWarning
+            ? String(localized: "Timing may be off")
+            : String(localized: "Adjust timing")
+    }
+
+    private func step(_ title: LocalizedStringKey, by change: Int) -> some View {
+        Button {
+            session.songOffsetMs = min(max(session.currentOffsetMs + change, -5_000), 5_000)
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonRepeatBehavior(.enabled)
     }
 }

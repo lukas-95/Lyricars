@@ -17,6 +17,7 @@ enum AppConfig {
 
     static let lrclibGetURL = URL(string: "https://lrclib.net/api/get")!
     static let lrclibSearchURL = URL(string: "https://lrclib.net/api/search")!
+    static let lrcmuxGetURL = URL(string: "https://api.lrcmux.dev/compat/lrclib/api/get")!
 
     /// Poll Spotify while a song is playing. Lyric lines are interpolated locally between polls.
     static let playingPollInterval: TimeInterval = 2.5
